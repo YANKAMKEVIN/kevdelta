@@ -1,0 +1,10 @@
+{
+  "name": "Kevdelta — Les écluses de Verlune",
+  "short_name": "Kevdelta",
+  "start_url": "./",
+  "display": "fullscreen",
+  "orientation": "portrait",
+  "background_color": "#0b1a1f",
+  "theme_color": "#0f262c",
+  "icons": [{ "src": "favicon.svg", "sizes": "any", "type": "image/svg+xml" }]
+}

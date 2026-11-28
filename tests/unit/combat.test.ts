@@ -4,7 +4,7 @@ import type { EnemyId, TowerId } from '../../src/core/types';
 import { ENEMIES, JAM_TIME } from '../../src/data/enemies';
 import { damage, healEnemies, spawnEnemy } from '../../src/sim/enemies';
 import { pickTarget, stepShots, stepTowers } from '../../src/sim/towers';
-import { advance, must, world } from './helpers';
+import { advance, world } from './helpers';
 import type { World } from '../../src/sim/world';
 
 function placeEnemy(w: World, type: EnemyId, tile: number) {

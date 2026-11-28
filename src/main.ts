@@ -1,0 +1,13 @@
+import '@fontsource/marcellus/400.css';
+import '@fontsource/figtree/600.css';
+import '@fontsource/figtree/700.css';
+import '@fontsource/figtree/800.css';
+import './ui/styles.css';
+import './ui/screens.css';
+import './ui/hud.css';
+import { App, readLaunchOptions } from './app';
+
+const canvas = document.getElementById('game') as HTMLCanvasElement;
+const ui = document.getElementById('ui') as HTMLElement;
+const app = new App(canvas, ui, readLaunchOptions(location.search));
+void app.start();

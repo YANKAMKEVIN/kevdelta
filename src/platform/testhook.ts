@@ -1,0 +1,34 @@
+import type { App } from '../app';
+
+/** Crochet de test (activé par ?test) : lecture d'état et accélération pour Playwright. */
+export interface TestHook {
+  screen(): string;
+  state(): unknown;
+  save(): unknown;
+  bot(on: boolean): void;
+  fast(seconds: number): void;
+  tapTile(tile: number): void;
+  tileCenter(tile: number): { x: number; y: number };
+}
+
+declare global {
+  interface Window {
+    __kevdelta?: TestHook;
+  }
+}
+
+export function installTestHook(app: App): void {
+  window.__kevdelta = {
+    screen: () => app.screen,
+    state: () => (app.screen === 'game' ? app.session?.world.state ?? null : null),
+    save: () => app.save,
+    bot: (on) => app.enableBot(on),
+    fast: (seconds) => app.session?.fastForward(seconds),
+    tapTile: (tile) => app.session?.tapTile(tile),
+    tileCenter: (tile) => {
+      const L = app.renderer.layout;
+      const w = app.session?.world.board.w ?? 9;
+      return { x: L.ox + ((tile % w) + 0.5) * L.ts, y: L.oy + (Math.floor(tile / w) + 0.5) * L.ts };
+    },
+  };
+}

@@ -4,7 +4,7 @@ import { ENEMIES } from '../data/enemies';
 import { TOWERS, towerInvested, towerLevel } from '../data/towers';
 import { damage } from './enemies';
 import { FLUSH_COOLDOWN, FLUSH_DAMAGE, FLUSH_SLOW, FLUSH_SLOW_TIME, GATE_COOLDOWN } from './state';
-import { startWave } from './waves';
+import { canStartWave, startWave } from './waves';
 import { emit, refreshFields, type World } from './world';
 
 /** Commandes du joueur : la seule façon (avec le temps) de modifier une partie. */
@@ -120,4 +120,8 @@ export function apply(world: World, cmd: Command): CommandResult {
 
 export function towerCenter(world: World, tile: number) {
   return tileCenter(world.board, tile);
+}
+
+export function canStartWaveCmd(world: World): boolean {
+  return canStartWave(world);
 }
