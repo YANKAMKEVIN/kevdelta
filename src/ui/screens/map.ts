@@ -8,7 +8,8 @@ import type { UiApi } from '../api';
 import { districtBanner } from '../banners';
 import { button, h, svg } from '../dom';
 import { ICONS } from '../icons';
-import { ODILE_SVG } from '../portrait';
+import { artUrl } from '../art';
+import { odilePortrait } from '../portrait';
 
 export function starsRow(n: number, cls = 'stars'): HTMLElement {
   return h('span', { class: cls }, ...[0, 1, 2].map((i) => svg(ICONS.star, i < n ? 'ico on' : 'ico')));
@@ -68,10 +69,13 @@ export function mapScreen(api: UiApi): HTMLElement {
 function districtBlock(api: UiApi, id: DistrictId, currentIdx: number): HTMLElement {
   const d = DISTRICTS[id];
   const banner = h('div', { class: 'district-banner' });
-  requestAnimationFrame(() => {
-    const w = banner.clientWidth || 360;
-    banner.prepend(districtBanner(id, w, 112));
-  });
+  const painted = artUrl(id);
+  if (painted) banner.prepend(h('img', { class: 'district-art', src: painted, alt: '', decoding: 'async' }));
+  else
+    requestAnimationFrame(() => {
+      const w = banner.clientWidth || 360;
+      banner.prepend(districtBanner(id, w, 112));
+    });
   banner.append(h('div', { class: 'label' }, h('small', {}, d.time), h('h3', {}, d.name)));
   const levels = h('div', { class: 'district-levels' });
   for (const l of LEVELS.filter((x) => x.district === id)) levels.append(levelCard(api, l, l.index === currentIdx));
@@ -110,7 +114,7 @@ export function openBriefing(api: UiApi, level: LevelSpec): void {
   const panel = h(
     'div',
     { class: 'panel modal col', 'data-testid': 'briefing' },
-    h('div', { class: 'row' }, h('div', { class: 'brief-portrait', html: ODILE_SVG }), h('div', {}, h('small', { class: 'muted' }, `${DISTRICTS[level.district].name} · niveau ${level.index + 1}`), h('h2', {}, level.name))),
+    h('div', { class: 'row' }, odilePortrait(), h('div', {}, h('small', { class: 'muted' }, `${DISTRICTS[level.district].name} · niveau ${level.index + 1}`), h('h2', {}, level.name))),
     text,
     next,
     enemyBox,

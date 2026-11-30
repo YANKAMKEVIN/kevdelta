@@ -1,3 +1,6 @@
+import { artUrl } from './art';
+import { h } from './dom';
+
 /** Portrait vectoriel d'Odile, maîtresse des écluses (style affiche Art nouveau). */
 export const ODILE_SVG = `<svg viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg">
 <defs>
@@ -25,3 +28,10 @@ export const ODILE_SVG = `<svg viewBox="0 0 120 120" xmlns="http://www.w3.org/20
 <path d="M54 67q6 5 12 0" stroke="#a5453a" stroke-width="2.2" fill="none" stroke-linecap="round"/>
 <g transform="translate(92 82) rotate(-35)"><rect x="-3" y="-2" width="6" height="34" rx="2" fill="#8a5a1c"/><circle r="10" fill="none" stroke="#d9a441" stroke-width="5"/><circle r="3" fill="#d9a441"/></g>
 </svg>`;
+
+/** Médaillon d'Odile : l'illustration peinte si elle est chargée, sinon le portrait vectoriel. */
+export function odilePortrait(): HTMLElement {
+  const painted = artUrl('odile');
+  if (painted) return h('div', { class: 'brief-portrait' }, h('img', { src: painted, alt: 'Odile, maîtresse des écluses', decoding: 'async' }));
+  return h('div', { class: 'brief-portrait', html: ODILE_SVG });
+}
