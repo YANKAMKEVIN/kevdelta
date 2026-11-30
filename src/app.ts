@@ -18,6 +18,8 @@ import { atelierScreen, bestiaryScreen, epilogueScreen, optionsPanel } from './u
 import { pausePanel, resultsPanel } from './ui/screens/results';
 import { titleScreen } from './ui/screens/title';
 import { installTestHook } from './platform/testhook';
+import { isNative } from './native/natif';
+import type { ActionRetour, EtatRetour } from './native/retour';
 
 export interface LaunchOptions {
   test: boolean;
@@ -44,6 +46,8 @@ export class App implements UiApi {
   private frameTimes: number[] = [];
   private artUrl: string | null = null;
   private down: { x: number; y: number } | null = null;
+  /** Fenêtres ouvertes, de la plus ancienne à celle du dessus (pour le bouton retour). */
+  private modals: { content: HTMLElement; close: () => void }[] = [];
 
   constructor(private readonly canvas: HTMLCanvasElement, private readonly ui: HTMLElement, private readonly opts: LaunchOptions) {
     this.renderer = new Renderer(canvas);
@@ -61,7 +65,8 @@ export class App implements UiApi {
     this.bindInput();
     window.addEventListener('resize', () => this.resize());
     document.addEventListener('visibilitychange', () => this.onVisibility());
-    if (this.opts.test) installTestHook(this);
+    // Dans l'appli Android, le parcours sur émulateur lit l'état par le même crochet.
+    if (this.opts.test || isNative()) installTestHook(this);
     this.go('title');
     if (this.loadStatus === 'backup') this.toast('Sauvegarde restaurée depuis la copie de secours');
     if (this.loadStatus === 'reset') this.toast('Sauvegarde illisible : nouvelle partie');
@@ -158,10 +163,15 @@ export class App implements UiApi {
 
   modal(content: HTMLElement, onClose?: () => void): () => void {
     const back = h('div', { class: 'modal-back' }, content);
+    const entry = { content, close: () => {} };
     const close = () => {
+      if (!back.isConnected) return;
       back.remove();
+      this.modals = this.modals.filter((m) => m !== entry);
       onClose?.();
     };
+    entry.close = close;
+    this.modals.push(entry);
     back.addEventListener('click', (e) => {
       if (e.target === back) close();
     });
@@ -171,6 +181,36 @@ export class App implements UiApi {
 
   private closeModals(): void {
     this.modalLayer.querySelectorAll('.modal-back').forEach((m) => m.remove());
+    this.modals = [];
+  }
+
+  /* ------------------------- Appli Android ------------------------ */
+
+  /** Ce que voit le joueur, pour décider du bouton retour (voir native/retour.ts). */
+  etatRetour(): EtatRetour {
+    const top = this.modals[this.modals.length - 1];
+    return {
+      ecran: this.screen,
+      modale: top ? (top.content.dataset.testid ?? 'fenetre') : null,
+      selection: this.screen === 'game' && (this.session?.selected ?? -1) >= 0,
+    };
+  }
+
+  /** Bouton retour du téléphone (sauf « quitter », géré par l'appli). */
+  retour(a: Exclude<ActionRetour, 'quitter'>): void {
+    if (a === 'fermer') this.modals[this.modals.length - 1]?.close();
+    else if (a === 'carte') this.go('map');
+    else if (a === 'plateau') this.session?.deselect();
+    else if (a === 'pause') this.pause();
+    else this.go('title');
+  }
+
+  /** Appli passée derrière : son coupé, partie en pause et sauvegardée ; au retour, le son revient. */
+  veille(active: boolean): void {
+    this.audio.suspend(active);
+    if (!active) return;
+    if (this.screen === 'game' && this.session && !this.session.paused) this.pause();
+    this.checkpointNow();
   }
 
   /** Démo jouée par le bot derrière les menus. */
