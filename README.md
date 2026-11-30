@@ -24,6 +24,22 @@ Les Vasards nageurs prennent **toujours le chemin ouvert le plus court**. Chaque
 | Rejouabilité | Marée haute (difficile, couronne et perles bonus), La Grande Crue (mode infini avec record), Atelier : 6 améliorations permanentes payées en perles |
 | Commandes | Toucher un quai : construire (premier appui = aperçu de portée, second = construction). Toucher une tour : améliorer, changer la cible (premier, plus fort, plus proche), vendre. Toucher une roue dentée : aiguiller l'écluse. Lâcher des eaux : une vague qui blesse et ralentit tous les nageurs. Appeler la vague en avance rapporte de l'or. Vitesse ×1, ×2, ×3. |
 
+## Appli Android
+
+L'APK se télécharge depuis le téléphone : <https://github.com/yankamkevin/kevdelta/releases/latest/download/kevdelta.apk> (l'ouvrir, puis autoriser l'installation).
+
+- Plein écran, écran toujours allumé, icône et écran de démarrage tirés du jeu lui-même (la Vase qui remonte le canal devant une écluse).
+- Bouton retour :
+  - il referme d'abord la fenêtre du dessus (briefing, options ; sur la pause, la partie reprend) ;
+  - sur le bilan de fin de niveau, il ramène à la carte ;
+  - en partie, il referme le tiroir des tours, puis met en pause (jamais de sortie en pleine vague) ;
+  - la carte, l'atelier, le bestiaire et l'épilogue ramènent au titre ;
+  - au titre, il quitte l'appli.
+- Quand l'appli passe derrière, la partie se met en pause, le son se coupe et la partie est sauvegardée.
+- Tout est embarqué : l'appli marche hors ligne.
+
+La CI (`.github/workflows/android.yml`) construit l'APK, le fait jouer au doigt sur un émulateur Android (`tests/e2e/android.mjs` : tour bâtie sur un quai, écluse aiguillée, vague, bouton retour, arrière-plan, paysage) puis le publie dans les Releases à chaque fusion. Signature : secrets `ANDROID_KEYSTORE_BASE64` et `ANDROID_KEYSTORE_PASSWORD`, créés par `bash mobile/creer-cle.sh`.
+
 ## Qualité
 
 | Commande | Rôle |

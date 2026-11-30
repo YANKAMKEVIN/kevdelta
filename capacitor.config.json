@@ -1,0 +1,15 @@
+{
+  "appId": "dev.kevin.kevdelta",
+  "appName": "KEVDELTA",
+  "webDir": "dist",
+  "backgroundColor": "#0f262c",
+  "loggingBehavior": "debug",
+  "android": {
+    "backgroundColor": "#0f262c",
+    "allowMixedContent": false,
+    "captureInput": false
+  },
+  "plugins": {
+    "SystemBars": { "insetsHandling": "disable", "hidden": true }
+  }
+}

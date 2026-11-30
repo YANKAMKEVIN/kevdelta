@@ -1,4 +1,5 @@
 import type { App } from '../app';
+import { actionRetour } from '../native/retour';
 
 /** Crochet de test (activé par ?test) : lecture d'état et accélération pour Playwright. */
 export interface TestHook {
@@ -9,6 +10,8 @@ export interface TestHook {
   fast(seconds: number): void;
   tapTile(tile: number): void;
   tileCenter(tile: number): { x: number; y: number };
+  /** Bouton retour du téléphone, comme dans l'appli Android ; renvoie l'action choisie. */
+  back(): string;
 }
 
 declare global {
@@ -25,6 +28,11 @@ export function installTestHook(app: App): void {
     bot: (on) => app.enableBot(on),
     fast: (seconds) => app.session?.fastForward(seconds),
     tapTile: (tile) => app.session?.tapTile(tile),
+    back: () => {
+      const a = actionRetour(app.etatRetour());
+      if (a !== 'quitter') app.retour(a);
+      return a;
+    },
     tileCenter: (tile) => {
       const L = app.renderer.layout;
       const w = app.session?.world.board.w ?? 9;

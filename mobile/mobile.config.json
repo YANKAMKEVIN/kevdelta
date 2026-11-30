@@ -1,0 +1,8 @@
+{
+  "$comment": "Kit mobile : source de l'icône = une capture du jeu lui-même (la Vase qui remonte le canal devant une écluse à roue dorée, mobile/source-icone.png). appId et nom : capacitor.config.json.",
+  "icon": {
+    "background": "mobile/source-icone.png",
+    "backgroundCrop": { "left": 440, "top": 300, "width": 420, "height": 420 },
+    "color": "#0f262c"
+  }
+}
