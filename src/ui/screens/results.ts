@@ -1,5 +1,6 @@
 import type { Outcome } from '../../meta/progression';
 import type { SimState } from '../../sim/state';
+import { artUrl } from '../art';
 import { button, h, svg } from '../dom';
 import { ICONS } from '../icons';
 
@@ -23,11 +24,13 @@ export function resultsPanel(s: SimState, levelName: string, outcome: Outcome | 
   }
   const pearls = (outcome?.pearls ?? 0) + (endlessGain ?? 0);
   const stat = (label: string, value: string) => h('div', { class: 'stat' }, h('small', {}, label), h('b', {}, value));
+  const painted = artUrl(won ? 'victoire' : 'defaite');
   const mins = Math.floor(s.t / 60);
   const secs = Math.floor(s.t % 60).toString().padStart(2, '0');
   return h(
     'div',
     { class: 'panel modal col', 'data-testid': 'results', 'data-result': won ? 'won' : 'lost' },
+    painted ? h('img', { class: 'result-art', src: painted, alt: '', decoding: 'async' }) : null,
     h('small', { class: 'muted center row' }, levelName),
     h('div', { class: `result-title${won ? '' : ' lost'}` }, title),
     starRow,

@@ -6,6 +6,7 @@ import { nextCost, UPGRADES, MAX_RANK } from '../../meta/upgrades';
 import { enemySprite } from '../../render/enemyArt';
 import { towerIcon } from '../../render/towerArt';
 import type { UiApi } from '../api';
+import { artUrl } from '../art';
 import { button, clear, h, svg } from '../dom';
 import { ICONS } from '../icons';
 
@@ -108,7 +109,7 @@ export function bestiaryScreen(api: UiApi): HTMLElement {
   tabE.addEventListener('click', showEnemies);
   tabT.addEventListener('click', showTowers);
   showEnemies();
-  return h('div', { class: 'screen dim', 'data-screen': 'bestiary' }, head(api, 'Bestiaire'), h('div', { class: 'tabs' }, tabE, tabT), grid);
+  return h('div', { class: 'screen dim', 'data-screen': 'bestiary' }, head(api, 'Bestiaire'), bestiaryArt(), h('div', { class: 'tabs' }, tabE, tabT), grid);
 }
 
 export function optionsPanel(api: UiApi, onClose: () => void): HTMLElement {
@@ -174,4 +175,9 @@ export function epilogueScreen(api: UiApi): HTMLElement {
       button('Retour à la carte', () => api.go('map'), 'btn', { 'data-testid': 'epilogue-done' }),
     ),
   );
+}
+
+function bestiaryArt(): HTMLElement | null {
+  const painted = artUrl('bestiaire');
+  return painted ? h('img', { class: 'bestiary-art', src: painted, alt: '', decoding: 'async' }) : null;
 }

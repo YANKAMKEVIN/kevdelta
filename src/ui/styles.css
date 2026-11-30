@@ -116,7 +116,7 @@ p { margin: 0; line-height: 1.45; }
   -webkit-overflow-scrolling: touch;
   animation: fade-in 0.35s ease both;
 }
-.screen.dim { background: radial-gradient(ellipse at 50% 30%, rgba(12, 32, 38, 0.55), rgba(5, 14, 18, 0.92)); }
+.screen.dim { background: radial-gradient(ellipse at 50% 30%, #0f2a30, #050e12); }
 .screen-head { display: flex; align-items: center; gap: 12px; margin-bottom: 14px; }
 .screen-head h2 { flex: 1; }
 @keyframes fade-in { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }

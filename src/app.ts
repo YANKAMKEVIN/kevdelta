@@ -20,6 +20,7 @@ import { titleScreen } from './ui/screens/title';
 import { installTestHook } from './platform/testhook';
 import { isNative } from './native/natif';
 import type { ActionRetour, EtatRetour } from './native/retour';
+import { artUrl, probeArt } from './ui/art';
 
 export interface LaunchOptions {
   test: boolean;
@@ -44,7 +45,6 @@ export class App implements UiApi {
   private modalLayer: HTMLElement;
   private last = 0;
   private frameTimes: number[] = [];
-  private artUrl: string | null = null;
   private down: { x: number; y: number } | null = null;
   /** Fenêtres ouvertes, de la plus ancienne à celle du dessus (pour le bouton retour). */
   private modals: { content: HTMLElement; close: () => void }[] = [];
@@ -74,14 +74,11 @@ export class App implements UiApi {
     this.probeArt();
   }
 
-  /** Illustration peinte de l'écran titre, si elle est présente. */
+  /** Illustrations peintes, si elles sont présentes. */
   private probeArt(): void {
-    const img = new Image();
-    img.onload = () => {
-      this.artUrl = img.src;
-      if (this.screen === 'title') this.go('title');
-    };
-    img.src = './assets/titre.webp';
+    probeArt((key) => {
+      if (key === 'titre' && this.screen === 'title') this.go('title');
+    });
   }
 
   private loop(t: number): void {
@@ -230,13 +227,13 @@ export class App implements UiApi {
     if (wasGame || !this.session) this.ensureAttract();
     this.resize();
     clear(this.layer);
-    if (name === 'title') this.layer.append(titleScreen(this, this.artUrl));
+    if (name === 'title') this.layer.append(titleScreen(this, artUrl('titre')));
     else if (name === 'map') this.layer.append(mapScreen(this));
     else if (name === 'atelier') this.layer.append(atelierScreen(this));
     else if (name === 'bestiary') this.layer.append(bestiaryScreen(this));
     else if (name === 'epilogue') this.layer.append(epilogueScreen(this));
     else if (name === 'options') {
-      this.layer.append(titleScreen(this, this.artUrl));
+      this.layer.append(titleScreen(this, artUrl('titre')));
       this.screen = 'title';
       const close = this.modal(optionsPanel(this, () => close()));
     }
