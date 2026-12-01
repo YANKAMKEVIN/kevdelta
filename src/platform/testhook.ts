@@ -10,6 +10,8 @@ export interface TestHook {
   fast(seconds: number): void;
   tapTile(tile: number): void;
   tileCenter(tile: number): { x: number; y: number };
+  /** Étape du guide du premier geste (« quai », « tour », « batir »), ou null. */
+  guide(): string | null;
   /** Bouton retour du téléphone, comme dans l'appli Android ; renvoie l'action choisie. */
   back(): string;
 }
@@ -28,6 +30,7 @@ export function installTestHook(app: App): void {
     bot: (on) => app.enableBot(on),
     fast: (seconds) => app.session?.fastForward(seconds),
     tapTile: (tile) => app.session?.tapTile(tile),
+    guide: () => (app.screen === 'game' ? app.session?.guideNow()?.id ?? null : null),
     back: () => {
       const a = actionRetour(app.etatRetour());
       if (a !== 'quitter') app.retour(a);

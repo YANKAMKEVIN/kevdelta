@@ -22,6 +22,8 @@ Les Vasards nageurs prennent **toujours le chemin ouvert le plus court**. Chaque
 | Vasards | Têtard de vase, Grenouillard, Carapace-pavé, Libellombre, Anguille-scie, Mère-bulle (libère 3 têtards), Nénuphar-ombre (soigne), Léviathan de vase (boss) |
 | Campagne | 9 niveaux sur 3 quartiers (Faubourgs à l'aube, Grand Canal au crépuscule, Docks en pleine nuit d'orage), 3 étoiles par niveau, briefing d'Odile, épilogue |
 | Rejouabilité | Marée haute (difficile, couronne et perles bonus), La Grande Crue (mode infini avec record), Atelier : 6 améliorations permanentes payées en perles |
+| Accueil | Un seul gros bouton sous le pouce : « Niveau N » (le prochain niveau à gagner), « Reprendre » s'il y a une partie en cours, « La Grande Crue » une fois la campagne finie. Carte, Atelier, Bestiaire et Options sont en commandes discrètes, tout en bas. |
+| Premier niveau | C'est le tutoriel : un toucher depuis l'accueil, puis une main fantôme désigne le quai (éclairé, le reste assombri), la tour, et « encore » pour bâtir. Elle disparaît au premier geste et ne revient jamais (drapeau `guided` de la sauvegarde). |
 | Commandes | Toucher un quai : construire (premier appui = aperçu de portée, second = construction). Toucher une tour : améliorer, changer la cible (premier, plus fort, plus proche), vendre. Toucher une roue dentée : aiguiller l'écluse. Lâcher des eaux : une vague qui blesse et ralentit tous les nageurs. Appeler la vague en avance rapporte de l'or. Vitesse ×1, ×2, ×3. |
 
 ## Appli Android
@@ -46,11 +48,29 @@ La CI (`.github/workflows/android.yml`) construit l'APK, le fait jouer au doigt 
 |---|---|
 | `npm run typecheck` | TypeScript strict (`strict`, `noUncheckedIndexedAccess`), aucun `any` |
 | `npm run lint` | ESLint, fichiers limités à 450 lignes (pas de fichier-dieu) |
-| `npm test` | Vitest : 118 tests dont **la campagne entière gagnée par le bot**, toutes les combinaisons d'écluses de chaque carte vérifiées, déterminisme et reprise de partie, sauvegarde (corruption, copie de secours, migration v1 → v2) |
-| `npm run e2e` | Playwright sur un Pixel 7 émulé : parcours au doigt (construire, aiguiller, pause, reprise après rechargement, victoire), menus, sauvegarde corrompue, mode paysage, et **la campagne complète jusqu'à l'épilogue à travers les vrais écrans** |
+| `npm test` | Vitest : 165 tests dont **la campagne entière gagnée par le bot**, toutes les combinaisons d'écluses de chaque carte vérifiées, déterminisme et reprise de partie, sauvegarde (corruption, copie de secours, migrations v1 → v2 → v3), guide du premier geste, mots de fin de partie, palette (contrastes et simulation de daltonisme) |
+| `npm run e2e` | Playwright sur un Pixel 7 émulé : parcours au doigt (construire, aiguiller, pause, reprise après rechargement, victoire), menus, sauvegarde corrompue, mode paysage, **la campagne complète jusqu'à l'épilogue à travers les vrais écrans**, et la **grille** (`tests/e2e/grille.spec.ts`, voir plus bas) |
 | `npm run verify` | Tout sauf l'e2e |
 
 La CI GitHub Actions bloque sur le typage, le lint, les tests, le build et les tests de bout en bout. Chaque push sur `main` republie le jeu sur GitHub Pages.
+
+## Grille « top 10 mobile »
+
+Le jeu est tenu à une grille de qualité tirée des jeux mobiles les plus téléchargés. `tests/e2e/grille.spec.ts` la mesure à chaque passage de la CI, sur un téléphone debout :
+
+| Point | Ce qui est vérifié |
+|---|---|
+| Accueil | un seul bouton plein, au moins 240 × 52 px, centré entre 72 et 79 % de la hauteur |
+| Avant de jouer | un toucher entre l'accueil et le premier niveau (2 au plus), premier geste en moins de 10 s |
+| Premier geste | main fantôme visible, qui ne prend aucun toucher (on touche à travers), cible éclairée et reste assombri, puis main disparue pour de bon, même après rechargement |
+| Cibles | toute commande fait au moins 44 × 44 px sur tous les écrans ; les cases du plateau font 44 px sur un écran de 412 px de large |
+| Textes | contraste d'au moins 4,5:1 sur tous les écrans, alpha et opacité composés, pire arrêt des dégradés |
+| Victoire | titre tiré d'une liste de 8, phrase qui nomme la performance, éléments en file toutes les 300 ms (délai nul en mouvement réduit), prochaine récompense en dernier, boutons disponibles tout de suite |
+| Échec | court, dit à quelle vague et pourquoi, donne un conseil, se relance en un toucher |
+
+Les couleurs sont vérifiées par `tests/unit/palette.test.ts` : les couleurs des écluses gardent un écart ΔE d'au moins 10 en protanopie, deutéranopie et tritanopie, et aucune information ne tient à la couleur seule (signe gravé au moyeu de chaque roue dentée : rond, carré, triangle, croix ; étoiles creuses ou pleines ; coche sur le choix actif ; prix barré quand l'or manque).
+
+Sur une machine où le port 4317 est pris : `KEVDELTA_PORT=<port> npm run e2e`.
 
 ## Architecture
 
@@ -60,12 +80,12 @@ src/
   data/      données pures : cartes ASCII, niveaux et composition des vagues, tours, Vasards, quartiers
   sim/       simulation déterministe à pas fixe sans DOM : état 100 % JSON, commandes du joueur, événements
   bot/       joueur automatique qui n'utilise que les commandes du joueur
-  meta/      étoiles, perles, améliorations de l'atelier
+  meta/      étoiles, perles, améliorations de l'atelier, action principale de l'accueil (home), mots de fin de partie (praise)
   save/      sauvegarde versionnée : enveloppe {game, version, savedAt, sum, data}, FNV-1a, migration, assainissement, copie de secours
   render/    Canvas 2D : décor pré-rendu, eau animée, écluses, sprites de tours et de Vasards, particules en réserve, ambiance par quartier
   audio/     sons et musique générative en WebAudio (aucun fichier audio)
-  ui/        écrans et HUD en DOM
-  game/      session de jeu : boucle, entrées tactiles, liaison simulation ↔ rendu ↔ interface
+  ui/        écrans et HUD en DOM, main fantôme (coach)
+  game/      session de jeu : boucle, entrées tactiles, liaison simulation ↔ rendu ↔ interface ; guide du premier geste (module pur)
   platform/  stockage (repli mémoire), crochet de test
 ```
 

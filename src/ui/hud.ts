@@ -3,6 +3,7 @@ import { TOWERS, TOWER_ORDER, towerLevel } from '../data/towers';
 import { towerIcon } from '../render/towerArt';
 import type { SimState, Tower } from '../sim/state';
 import { FLUSH_COOLDOWN } from '../sim/state';
+import { Coach, type CoachRect } from './coach';
 import { button, clear, h, svg } from './dom';
 import { ICONS } from './icons';
 
@@ -50,6 +51,7 @@ export class Hud {
   private hintEl: HTMLElement | null = null;
   private last = { lives: -1, gold: -1, wave: '', btn: '', flush: -1 };
   private chosen: TowerId | null = null;
+  private coach = new Coach();
 
   constructor(private readonly on: HudHandlers) {
     this.livesBox = h('div', { class: 'hud-stat', 'data-testid': 'lives' }, svg(ICONS.life), this.lives);
@@ -63,7 +65,34 @@ export class Hud {
       { class: 'hud' },
       h('div', { class: 'hud-top' }, this.livesBox, this.goldBox, this.waveText, this.speedBtn, pause),
       h('div', { class: 'hud-bottom' }, this.waveBtn, this.flushBtn),
+      this.coach.root,
     );
+  }
+
+  /** Tiroir ouvert, pour le guide du premier geste. */
+  get trayKind(): 'none' | 'build' | 'tower' {
+    return this.tray === null ? 'none' : this.trayKey.startsWith('build:') ? 'build' : 'tower';
+  }
+
+  get chosenTower(): TowerId | null {
+    return this.chosen;
+  }
+
+  /** Emplacement à l'écran d'une tour du tiroir de construction. */
+  cardRect(id: TowerId): CoachRect | null {
+    const r = this.tray?.querySelector(`[data-tower="${id}"]`)?.getBoundingClientRect();
+    return r ? { x: r.left, y: r.top, w: r.width, h: r.height } : null;
+  }
+
+  /** Main fantôme et éclairage sur la cible du guide ; null pour les retirer. */
+  point(rect: CoachRect | null): void {
+    if (rect) this.coach.show(rect);
+    else this.coach.hide();
+  }
+
+  /** Met en avant « Lancer la vague » après le premier geste. */
+  nudgeWave(on: boolean): void {
+    this.waveBtn.classList.toggle('nudge', on);
   }
 
   setSpeed(speed: number): void {
@@ -127,6 +156,7 @@ export class Hud {
     this.tray = null;
     this.trayKey = '';
     this.chosen = null;
+    this.root.classList.remove('has-tray');
   }
 
   get trayOpen(): boolean {
@@ -169,7 +199,7 @@ export class Hud {
     }
     const close = button(svg(ICONS.close), () => this.on.closeTray(), 'btn icon ghost', { 'aria-label': 'Fermer' });
     this.tray = h('div', { class: 'tray', 'data-testid': 'tray' }, h('div', { class: 'tray-head' }, h('div', { class: 'grow' }, title, desc), close), cards);
-    this.root.append(this.tray);
+    this.mountTray();
     this.refreshAffordability(gold);
   }
 
@@ -212,10 +242,19 @@ export class Hud {
       h('div', { class: 'tray-head' }, icon, h('div', { class: 'grow' }, h('h3', {}, `${def.name} · niv. ${t.level}`), h('p', {}, def.role), stats), close),
       h('div', { class: 'tray-actions' }, upgrade, target, sell),
     );
+    this.mountTray();
+  }
+
+  /** Pose le tiroir ; la consigne passe au-dessus de lui. */
+  private mountTray(): void {
+    if (!this.tray) return;
     this.root.append(this.tray);
+    this.root.classList.add('has-tray');
+    this.root.style.setProperty('--tray-h', `${this.tray.offsetHeight}px`);
   }
 
   hint(text: string | null): void {
+    if ((text ?? '') === (this.hintEl?.textContent ?? '')) return;
     this.hintEl?.remove();
     this.hintEl = null;
     if (!text) return;

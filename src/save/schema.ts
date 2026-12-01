@@ -28,16 +28,18 @@ export interface SaveData {
   settings: Settings;
   run: RunSnapshot | null;
   played: number;
+  /** Le premier geste a été fait : la main fantôme du premier niveau ne revient plus. */
+  guided: boolean;
 }
 
-export const SAVE_VERSION = 2;
+export const SAVE_VERSION = 3;
 
 export function defaultSettings(): Settings {
   return { music: 0.6, sfx: 0.8, quality: 'auto', speed: 1, vibrate: true, seenIntro: [] };
 }
 
 export function defaultSave(): SaveData {
-  return { progress: emptyProgress(), settings: defaultSettings(), run: null, played: 0 };
+  return { progress: emptyProgress(), settings: defaultSettings(), run: null, played: 0, guided: false };
 }
 
 const isObj = (v: unknown): v is Record<string, unknown> => typeof v === 'object' && v !== null && !Array.isArray(v);
@@ -110,7 +112,19 @@ export function sanitizeSave(v: unknown): SaveData {
     settings: sanitizeSettings(v.settings),
     run: sanitizeRun(v.run),
     played: int(v.played, 0, 1e6, 0),
+    guided: v.guided === true,
   };
+}
+
+/**
+ * Format v2 (avant la main fantôme) : pas de drapeau « guided ».
+ * Qui a déjà lancé un niveau sait jouer ; les autres seront guidés.
+ */
+export function migrateV2(v2: unknown): unknown {
+  if (!isObj(v2)) return v2;
+  const played = typeof v2.played === 'number' && v2.played > 0;
+  const stars = isObj(v2.progress) && isObj(v2.progress.levels) && Object.keys(v2.progress.levels).length > 0;
+  return { ...v2, guided: played || stars || isObj(v2.run) };
 }
 
 /** Format v1 (première version publique) : étoiles à plat, perles et son. */
