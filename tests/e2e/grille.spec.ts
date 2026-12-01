@@ -78,6 +78,8 @@ test('grille : un bouton sous le pouce, premier geste guidé en moins de 10 s, b
   // La main passe sur la Harponnière, puis demande de la toucher encore.
   await expect.poll(() => guide(page)).toBe('tour');
   await expect(page.getByTestId('hint')).toContainText('Harponnière');
+  // Le tiroir glisse depuis le bas (0,2 s) : on mesure la carte une fois posée, pas en plein vol.
+  await page.getByTestId('tray').evaluate((e) => Promise.all(e.getAnimations().map((x) => x.finished)));
   const card = await box(page, '[data-testid=build-harpon]');
   await expect.poll(async () => Math.abs((await box(page, '.coach-spot')).x + 4 - card.x)).toBeLessThan(2);
   await checkScreen(page, 'tiroir des tours');
