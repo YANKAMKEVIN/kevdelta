@@ -83,6 +83,31 @@ describe('sauvegarde versionnée', () => {
     expect(r.data.settings.music).toBe(0);
   });
 
+  it('migre le format v2 : qui a déjà joué ne revoit pas la main fantôme', () => {
+    const v2 = (data: Record<string, unknown>) => JSON.stringify({ game: 'kevdelta', version: 2, savedAt: 1, sum: fnv1a(JSON.stringify(data)), data });
+    const base = { progress: defaultSave().progress, settings: defaultSave().settings, run: null, played: 0 };
+    const fresh = decode(v2(base));
+    expect(fresh?.migrated).toBe(true);
+    expect(fresh?.data.guided).toBe(false);
+    expect(decode(v2({ ...base, played: 3 }))?.data.guided).toBe(true);
+    const won = { ...base, progress: { ...base.progress, levels: { joncs: { stars: 2, hard: false, bestLives: 12 } } } };
+    expect(decode(v2(won))?.data.guided).toBe(true);
+    expect(decode(v2(won))?.data.progress.levels.joncs?.stars).toBe(2);
+    // Une sauvegarde v2 altérée reste rejetée.
+    expect(decode(v2(base).replace('"played":0', '"played":9'))).toBeNull();
+  });
+
+  it('le premier geste guidé est retenu, et un joueur v1 avec des étoiles n’est pas guidé', () => {
+    expect(defaultSave().guided).toBe(false);
+    const data = defaultSave();
+    data.guided = true;
+    expect(decode(encode(data, now()))?.data.guided).toBe(true);
+    expect(sanitizeSave({ guided: 'oui' }).guided).toBe(false);
+    const v1 = JSON.stringify({ game: 'kevdelta', version: 1, data: { stars: { joncs: 2 }, pearls: 2, sound: true } });
+    expect(decode(v1)?.data.guided).toBe(true);
+    expect(decode(JSON.stringify({ game: 'kevdelta', version: 1, data: { stars: {}, pearls: 0, sound: true } }))?.data.guided).toBe(false);
+  });
+
   it('assainit champ par champ', () => {
     const d = sanitizeSave({
       progress: { levels: { joncs: { stars: 9 }, faux: { stars: 3 } }, pearlsEarned: -4, upgrades: { acier: 12, tresor: 'x' } },

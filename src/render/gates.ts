@@ -6,6 +6,17 @@ import { BRASS, BRASS_DARK, EYE, OAK, OAK_DARK, rgba, roundRect } from './canvas
 /** Couleur de repère de chaque écluse (les deux vannes liées portent la même). */
 export const PAIR_COLORS = ['#ffbf47', '#5fd6e6', '#ff7aa8', '#b89cff'] as const;
 
+/**
+ * Signe gravé au moyeu de la roue dentée : chaque écluse a le sien,
+ * pour reconnaître les deux vannes liées sans compter sur la couleur.
+ */
+export const PAIR_GLYPHS = ['rond', 'carre', 'triangle', 'croix'] as const;
+export type PairGlyph = (typeof PAIR_GLYPHS)[number];
+
+export function pairGlyph(pair: number): PairGlyph {
+  return PAIR_GLYPHS[pair % PAIR_GLYPHS.length] ?? 'rond';
+}
+
 export function pairColor(pair: number): string {
   return PAIR_COLORS[pair % PAIR_COLORS.length] ?? '#ffbf47';
 }
@@ -88,7 +99,7 @@ export function drawGates(g: CanvasRenderingContext2D, board: Board, s: SimState
     // Repère de l'écluse : roue dentée colorée sur la pile gauche (non tournée).
     const gemX = horiz ? x + ts / 2 : x + ts * 0.12;
     const gemY = horiz ? y + ts * 0.12 : y + ts / 2;
-    drawCog(g, gemX, gemY, ts * 0.17, pairColor(pair), t * (s.gateCd[pair] ? 4 : 0.4));
+    drawCog(g, gemX, gemY, ts * 0.19, pairColor(pair), t * (s.gateCd[pair] ? 4 : 0.4), pairGlyph(pair));
     const jam = s.gateJam[pair] ?? 0;
     const cd = s.gateCd[pair] ?? 0;
     if (jam > 0) {
@@ -109,7 +120,7 @@ export function drawGates(g: CanvasRenderingContext2D, board: Board, s: SimState
   }
 }
 
-export function drawCog(g: CanvasRenderingContext2D, x: number, y: number, r: number, color: string, angle: number): void {
+export function drawCog(g: CanvasRenderingContext2D, x: number, y: number, r: number, color: string, angle: number, glyph: PairGlyph = 'rond'): void {
   g.save();
   g.translate(x, y);
   g.rotate(angle);
@@ -129,9 +140,22 @@ export function drawCog(g: CanvasRenderingContext2D, x: number, y: number, r: nu
   g.strokeStyle = 'rgba(40,25,10,0.7)';
   g.lineWidth = 1;
   g.stroke();
+  g.restore();
+  // Le signe reste droit pendant que la roue tourne.
+  g.save();
+  g.translate(x, y);
   g.fillStyle = '#2a2018';
   g.beginPath();
-  g.arc(0, 0, r * 0.32, 0, Math.PI * 2);
+  if (glyph === 'carre') g.rect(-r * 0.38, -r * 0.38, r * 0.76, r * 0.76);
+  else if (glyph === 'triangle') {
+    g.moveTo(0, -r * 0.52);
+    g.lineTo(r * 0.5, r * 0.36);
+    g.lineTo(-r * 0.5, r * 0.36);
+    g.closePath();
+  } else if (glyph === 'croix') {
+    g.rect(-r * 0.52, -r * 0.16, r * 1.04, r * 0.32);
+    g.rect(-r * 0.16, -r * 0.52, r * 0.32, r * 1.04);
+  } else g.arc(0, 0, r * 0.34, 0, Math.PI * 2);
   g.fill();
   g.restore();
 }

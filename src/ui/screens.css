@@ -15,9 +15,20 @@
 }
 .logo-sub { font-family: var(--title); font-size: clamp(16px, 4.6vw, 22px); color: var(--cream); letter-spacing: 0.22em; text-transform: uppercase; margin-top: 8px; text-shadow: 0 2px 8px rgba(0, 0, 0, 0.8); }
 .logo-orn { width: min(300px, 70vw); height: 22px; margin: 10px auto 0; opacity: 0.9; }
-.title-menu { display: flex; flex-direction: column; gap: 12px; width: min(340px, 100%); margin-bottom: 2vh; }
-.title-menu .row .btn { flex: 1; }
-.version { font-size: 12px; color: rgba(244, 234, 211, 0.55); margin-top: 8px; }
+/* Un seul gros bouton, centré entre 72 et 79 % de la hauteur : sous le pouce. */
+.title-main { position: absolute; left: 16px; right: 16px; top: 75.5%; transform: translateY(-50%); display: flex; justify-content: center; }
+.main-btn { width: min(340px, 100%); min-height: 60px; gap: 12px; }
+.main-btn .ico { width: 24px; height: 24px; }
+.main-text { display: flex; flex-direction: column; align-items: flex-start; gap: 4px; text-align: left; }
+.main-text b { font-size: 21px; font-weight: 800; }
+.main-text small { font-size: 13px; font-weight: 700; }
+/* Le reste de l'accueil : commandes discrètes, tout en bas. */
+.title-dock { position: absolute; left: 16px; right: 16px; bottom: calc(10px + var(--safe-bottom)); display: flex; flex-direction: column; align-items: center; gap: 6px; }
+.dock-row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; width: min(360px, 100%); }
+.dock-btn { flex-direction: column; gap: 4px; padding: 6px 2px; min-height: 52px; font-size: 12px; border-radius: 14px; border-color: rgba(217, 164, 65, 0.35); background: rgba(6, 16, 20, 0.6); }
+.dock-btn .ico { width: 20px; height: 20px; }
+.version { font-size: 12px; color: var(--cream-dim); }
+@media (max-height: 480px) { .version { display: none; } .title-main { top: 72%; } }
 
 /* Carte de campagne */
 .district {
@@ -50,11 +61,13 @@
 }
 .level-card .num { font-family: var(--title); font-size: 26px; color: var(--brass-light); line-height: 1; }
 .level-card .name { font-size: 12px; font-weight: 700; line-height: 1.15; text-align: center; min-height: 28px; }
-.level-card.locked { opacity: 0.45; cursor: default; }
+.level-card.locked { cursor: default; border-style: dashed; border-color: rgba(201, 191, 166, 0.3); background: rgba(0, 0, 0, 0.28); }
+.level-card.locked .num, .level-card.locked .name, .level-card.locked .ico { color: var(--cream-dim); }
 .level-card.current { border-color: var(--brass-light); box-shadow: 0 0 0 2px rgba(246, 210, 127, 0.35), 0 0 22px rgba(246, 210, 127, 0.25); }
 .level-card .crown { width: 16px; height: 16px; position: absolute; }
-.endless-card { display: flex; align-items: center; gap: 14px; padding: 14px; margin-bottom: 16px; border-radius: 18px; border: 1.5px dashed rgba(95, 214, 230, 0.6); background: rgba(30, 80, 90, 0.35); color: var(--cream); font: inherit; text-align: left; cursor: pointer; }
-.endless-card.locked { opacity: 0.45; }
+.endless-card { width: 100%; display: flex; align-items: center; gap: 14px; padding: 14px; margin-bottom: 16px; border-radius: 18px; border: 1.5px dashed rgba(95, 214, 230, 0.6); background: rgba(30, 80, 90, 0.35); color: var(--cream); font: inherit; text-align: left; cursor: pointer; }
+.endless-card.locked { border-color: rgba(201, 191, 166, 0.3); background: rgba(0, 0, 0, 0.28); }
+.endless-card.locked h3, .endless-card.locked .ico { color: var(--cream-dim); }
 .pill { display: inline-flex; align-items: center; gap: 6px; padding: 6px 12px; border-radius: 999px; background: rgba(0, 0, 0, 0.35); border: 1px solid rgba(217, 164, 65, 0.5); font-weight: 800; font-size: 15px; }
 .pill .ico { width: 18px; height: 18px; }
 
@@ -67,6 +80,8 @@
 .diff { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
 .diff button { font: inherit; color: var(--cream); padding: 12px 10px; border-radius: 14px; border: 1.5px solid rgba(217, 164, 65, 0.4); background: rgba(255, 255, 255, 0.04); text-align: left; cursor: pointer; }
 .diff button.on { border-color: var(--brass-light); background: rgba(217, 164, 65, 0.18); }
+/* Le choix actif porte une coche, pas seulement une couleur. */
+.diff button.on b::before, .tabs button.on::before, .seg button.on::before { content: '✓ '; }
 .diff b { display: block; font-size: 15px; }
 .diff small { color: var(--cream-dim); font-size: 12px; }
 
@@ -75,7 +90,12 @@
 .result-title.lost { color: #ff9c8a; }
 .big-stars { display: flex; justify-content: center; gap: 10px; margin: 6px 0 4px; }
 .big-stars .ico { width: 54px; height: 54px; color: rgba(255, 255, 255, 0.15); }
-.big-stars .on { color: #ffd04d; animation: pop 0.5s ease both; filter: drop-shadow(0 0 10px rgba(255, 208, 77, 0.6)); }
+.big-stars .on { color: #ffd04d; animation: pop 0.5s ease both; animation-delay: calc(var(--i) * 0.3s + 0.1s + var(--k) * 0.15s); filter: drop-shadow(0 0 10px rgba(255, 208, 77, 0.6)); }
+/* Bilan : les éléments arrivent en file, un toutes les 300 ms ; les boutons, eux, sont là tout de suite. */
+.queued { animation: queue-in 0.38s cubic-bezier(0.2, 0.9, 0.3, 1.25) both; animation-delay: calc(var(--i) * 0.3s); }
+@keyframes queue-in { from { opacity: 0; transform: translateY(10px) scale(0.96); } to { opacity: 1; transform: none; } }
+.result-line { font-size: 16px; font-weight: 700; }
+.next-reward { font-size: 14px; color: var(--brass-light); background: rgba(217, 164, 65, 0.1); border: 1px solid rgba(217, 164, 65, 0.35); border-radius: 12px; padding: 9px 12px; }
 .stat-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
 .stat { background: rgba(0, 0, 0, 0.25); border-radius: 12px; padding: 9px 12px; }
 .stat small { display: block; font-size: 12px; color: var(--cream-dim); }
@@ -86,15 +106,15 @@
 /* Atelier */
 .upgrade { display: flex; align-items: center; gap: 12px; padding: 12px; border-radius: 16px; background: rgba(0, 0, 0, 0.22); border: 1px solid rgba(217, 164, 65, 0.3); margin-bottom: 10px; }
 .upgrade .ranks { display: flex; gap: 4px; margin-top: 4px; }
-.upgrade .rank { width: 22px; height: 6px; border-radius: 3px; background: rgba(255, 255, 255, 0.15); }
-.upgrade .rank.on { background: linear-gradient(90deg, #f6d27f, #d9a441); }
+.upgrade .rank { width: 22px; height: 8px; border-radius: 4px; box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.4); }
+.upgrade .rank.on { background: linear-gradient(90deg, #f6d27f, #d9a441); box-shadow: none; }
 .upgrade b { font-size: 15px; }
 .upgrade small { color: var(--cream-dim); font-size: 13px; }
-.upgrade .btn { padding: 10px 14px; min-height: 42px; font-size: 15px; }
+.upgrade .btn { padding: 10px 14px; min-height: 44px; font-size: 15px; }
 
 /* Bestiaire */
 .tabs { display: flex; gap: 8px; margin-bottom: 12px; }
-.tabs button { flex: 1; font: 700 15px var(--body); color: var(--cream); padding: 11px; border-radius: 12px; border: 1.5px solid rgba(217, 164, 65, 0.4); background: rgba(255, 255, 255, 0.04); cursor: pointer; }
+.tabs button { flex: 1; min-height: 44px; font: 700 15px var(--body); color: var(--cream); padding: 11px; border-radius: 12px; border: 1.5px solid rgba(217, 164, 65, 0.4); background: rgba(255, 255, 255, 0.04); cursor: pointer; }
 .tabs button.on { background: rgba(217, 164, 65, 0.22); border-color: var(--brass-light); }
 .beast-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 10px; }
 .beast { padding: 12px; border-radius: 16px; background: rgba(0, 0, 0, 0.25); border: 1px solid rgba(217, 164, 65, 0.3); display: flex; flex-direction: column; gap: 6px; }
@@ -107,9 +127,9 @@
 
 /* Options */
 .opt { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 0; border-bottom: 1px solid rgba(255, 255, 255, 0.08); }
-.opt input[type='range'] { width: 52%; accent-color: var(--brass); }
+.opt input[type='range'] { width: 52%; height: 44px; margin: 0; accent-color: var(--brass); }
 .seg { display: inline-flex; border: 1.5px solid rgba(217, 164, 65, 0.5); border-radius: 12px; overflow: hidden; }
-.seg button { font: 700 14px var(--body); color: var(--cream); background: transparent; border: none; padding: 9px 12px; cursor: pointer; }
+.seg button { font: 700 14px var(--body); color: var(--cream); background: transparent; border: none; padding: 9px 12px; min-height: 44px; min-width: 48px; cursor: pointer; }
 .seg button.on { background: rgba(217, 164, 65, 0.3); }
 
 /* Épilogue */
@@ -122,3 +142,16 @@
 .brief-portrait img { width: 100%; height: 100%; object-fit: cover; object-position: center 22%; display: block; }
 .result-art { width: calc(100% + 40px); max-width: none; margin: -22px -20px 0; height: 150px; object-fit: cover; object-position: center 22%; border-radius: 19px 19px 0 0; mask-image: linear-gradient(180deg, #000 60%, transparent); }
 .bestiary-art { width: 100%; height: 140px; object-fit: cover; object-position: center 45%; border-radius: 14px; border: 1px solid var(--brass); margin-bottom: 10px; }
+
+/* Petits écrans : le bilan se resserre et ses boutons restent toujours visibles. */
+@media (max-height: 700px) {
+  .result-art { height: 92px; }
+  .result-title { font-size: 30px; }
+  .big-stars { margin: 0; }
+  .big-stars .ico { width: 42px; height: 42px; }
+  .result-line { font-size: 15px; }
+  .stat { padding: 6px 10px; }
+  .stat b { font-size: 17px; }
+  .panel.col:has(.result-actions) { gap: 8px; }
+  .result-actions { position: sticky; bottom: -22px; z-index: 2; margin: 0 -20px -22px; padding: 8px 20px 18px; background: linear-gradient(180deg, rgba(10, 30, 35, 0), #0b2227 28%); }
+}

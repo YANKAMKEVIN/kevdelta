@@ -2,6 +2,11 @@
   --ink: #12181c;
   --panel: rgba(13, 34, 40, 0.9);
   --panel-solid: #0f262c;
+  --panel-top: #16383e;
+  --btn-ink: #2b1a06;
+  --brass-deep: #b7802b;
+  --teal-top: #2f7f7b;
+  --danger-top: #c4423a;
   --panel-2: rgba(20, 52, 58, 0.92);
   --brass: #d9a441;
   --brass-light: #f6d27f;
@@ -42,8 +47,8 @@ html, body {
 /* Boutons */
 .btn {
   font: 700 16px/1 var(--body);
-  color: #2b1a06;
-  background: linear-gradient(180deg, #ffe3a1 0%, var(--brass) 55%, #b7802b 100%);
+  color: var(--btn-ink);
+  background: linear-gradient(180deg, #ffe3a1 0%, var(--brass) 55%, var(--brass-deep) 100%);
   border: 1.5px solid #6b4413;
   border-radius: 14px;
   padding: 13px 20px;
@@ -67,12 +72,12 @@ html, body {
 }
 .btn.teal {
   color: #e9fffb;
-  background: linear-gradient(180deg, #5fb9b2 0%, #2f7f7b 60%, #1f5c58 100%);
+  background: linear-gradient(180deg, var(--teal-top) 0%, #256965 60%, #1b4f4c 100%);
   border-color: #123c3a;
   box-shadow: 0 3px 0 #123c3a, 0 6px 14px rgba(0, 0, 0, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.35);
 }
-.btn.danger { color: #fff; background: linear-gradient(180deg, #ff8c7a, #c4423a); border-color: #6a1a14; box-shadow: 0 3px 0 #6a1a14; }
-.btn.icon { padding: 0; width: 46px; min-height: 46px; border-radius: 50%; }
+.btn.danger { color: #fff; background: linear-gradient(180deg, var(--danger-top), #9c2f29); border-color: #6a1a14; box-shadow: 0 3px 0 #6a1a14; }
+.btn.icon { padding: 0; width: 46px; min-height: 46px; border-radius: 50%; flex: none; }
 .btn.icon .ico { width: 22px; height: 22px; }
 .btn.big { font-size: 19px; padding: 16px 28px; min-height: 58px; border-radius: 18px; }
 
@@ -93,6 +98,8 @@ html, body {
   background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 46 46'%3E%3Cpath d='M3 43 C3 20 20 3 43 3' fill='none' stroke='%23d9a441' stroke-width='2'/%3E%3Cpath d='M9 43 C9 26 26 9 43 9' fill='none' stroke='%23d9a441' stroke-width='1' opacity='.6'/%3E%3Ccircle cx='8' cy='38' r='3' fill='%23d9a441'/%3E%3Cpath d='M14 26 q6 -2 10 -10' fill='none' stroke='%23d9a441' stroke-width='1.4'/%3E%3C/svg%3E") no-repeat;
   pointer-events: none;
 }
+/* Le contenu passe devant les volutes d'angle. */
+.panel > * { position: relative; z-index: 1; }
 .panel::before { top: 6px; left: 6px; }
 .panel::after { bottom: 6px; right: 6px; transform: rotate(180deg); }
 h1, h2, h3 { font-family: var(--title); font-weight: 400; margin: 0; letter-spacing: 0.02em; }
@@ -160,5 +167,13 @@ p { margin: 0; line-height: 1.45; }
 
 /* Étoiles */
 .stars { display: inline-flex; gap: 2px; color: rgba(255, 255, 255, 0.18); }
+/* Une étoile non gagnée est creuse : la différence ne tient pas qu'à la couleur. */
+.stars .ico:not(.on) path, .big-stars .ico:not(.on) path { fill: transparent; stroke: rgba(255, 255, 255, 0.5); }
 .stars .on { color: #ffd04d; }
 .stars .ico { width: 18px; height: 18px; }
+
+/* Mouvement réduit : plus de file d'attente ni de boucles décoratives. */
+@media (prefers-reduced-motion: reduce) {
+  .queued, .big-stars .on { animation-delay: 0s !important; }
+  .logo, .coach-hand, .coach-spot::after, .wave-btn.nudge { animation: none !important; }
+}

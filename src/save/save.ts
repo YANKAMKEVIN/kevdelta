@@ -1,6 +1,6 @@
 import { fnv1a } from '../core/rng';
 import type { KeyValue } from '../platform/storage';
-import { defaultSave, migrateV1, sanitizeSave, SAVE_VERSION, type SaveData } from './schema';
+import { defaultSave, migrateV1, migrateV2, sanitizeSave, SAVE_VERSION, type SaveData } from './schema';
 
 export const SAVE_KEY = 'kevdelta.save';
 export const BACKUP_KEY = 'kevdelta.save.bak';
@@ -44,8 +44,9 @@ export function decode(raw: string): { data: SaveData; migrated: boolean } | nul
   if (e.version >= 2) {
     if (typeof e.sum !== 'number' || fnv1a(JSON.stringify(data)) !== e.sum) return null;
   }
-  if (e.version === 1) {
-    data = migrateV1(data);
+  if (e.version === 1) data = migrateV1(data);
+  if (e.version <= 2) {
+    data = migrateV2(data);
     migrated = true;
   }
   return { data: sanitizeSave(data), migrated };

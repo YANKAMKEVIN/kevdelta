@@ -24,6 +24,7 @@ export const ICONS = {
   restart: wrap('<path d="M4 12a8 8 0 1 0 2.4-5.7"/><path d="M4 4v4.5h4.5"/>'),
   home: wrap('<path d="M3 11l9-7 9 7"/><path d="M5 10v10h14V10"/>'),
   crown: `<svg viewBox="0 0 24 24"><path d="M3 18l1.5-10 5 4.5L12 5l2.5 7.5 5-4.5L21 18z" fill="#7fd6ff" stroke="#1f5a78" stroke-width="1.4" stroke-linejoin="round"/></svg>`,
+  map: wrap('<path d="M3 6.5l6-2.5 6 2.5 6-2.5v13.5l-6 2.5-6-2.5-6 2.5z"/><path d="M9 4v13.5M15 6.5V20"/>'),
   sound: wrap('<path d="M4 9.5h4l5-4v13l-5-4H4z"/><path d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/>'),
 } as const;
 

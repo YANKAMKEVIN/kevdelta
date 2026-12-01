@@ -10,6 +10,7 @@ import type { World } from '../sim/world';
 import { toWorld } from '../render/layout';
 import type { Overlay, Renderer } from '../render/renderer';
 import type { Hud } from '../ui/hud';
+import { AFTER_GUIDE_HINT, guideDone, guideStep, guideTile, type GuideStep } from './guide';
 
 export interface SessionOptions {
   world: World;
@@ -22,6 +23,10 @@ export interface SessionOptions {
   onCheckpoint?: (world: World) => void;
   toast?: (text: string) => void;
   vibrate?: boolean;
+  /** Premier geste guidé par la main fantôme (premier niveau, joueur jamais guidé). */
+  guide?: boolean;
+  /** Le premier geste est fait : à retenir dans la sauvegarde. */
+  onGuided?: () => void;
 }
 
 const REFUSALS: Record<string, string> = {
@@ -41,13 +46,48 @@ export class Session {
   private t = 0;
   private ended = false;
   private overlay: Overlay = { selected: -1, preview: null, showBuildable: false };
-  private hintShown = false;
   private silent = false;
+  private guiding: boolean;
+  private guideTile = -1;
+  /** Après le premier geste : on montre « Lancer la vague » jusqu'à ce qu'elle parte. */
+  private nudging = false;
 
   constructor(private readonly o: SessionOptions) {
     this.world = o.world;
     o.renderer.setWorld(this.world);
     if (o.attract) this.bot = newBotMemory();
+    this.guiding = !!o.guide && !!o.hud && !guideDone({ phase: this.world.state.phase, towers: this.world.state.towers.length });
+    if (this.guiding) this.guideTile = guideTile(this.world.board);
+  }
+
+  /** Étape du guide en cours (null : rien à désigner). */
+  guideNow(): GuideStep | null {
+    const hud = this.o.hud;
+    if (!this.guiding || !hud) return null;
+    const s = this.world.state;
+    return guideStep({ enabled: true, phase: s.phase, towers: s.towers.length, tray: hud.trayKind, chosen: hud.chosenTower }, this.guideTile);
+  }
+
+  /** Main fantôme, éclairage et consigne du premier niveau. */
+  private refreshGuide(hud: Hud): void {
+    const s = this.world.state;
+    if (this.guiding && guideDone({ phase: s.phase, towers: s.towers.length })) {
+      this.guiding = false;
+      this.nudging = s.phase === 'prep';
+      this.o.onGuided?.();
+    }
+    if (this.nudging && s.phase !== 'prep') this.nudging = false;
+    const step = this.guideNow();
+    let rect = null;
+    if (step?.target.kind === 'card') rect = hud.cardRect(step.target.tower);
+    else if (step) {
+      const L = this.o.renderer.layout;
+      const tile = step.target.tile;
+      rect = { x: L.ox + (tile % this.world.board.w) * L.ts, y: L.oy + Math.floor(tile / this.world.board.w) * L.ts, w: L.ts, h: L.ts };
+    }
+    hud.point(this.paused ? null : rect);
+    hud.hint(step ? step.text : this.nudging && hud.trayKind === 'none' ? AFTER_GUIDE_HINT : null);
+    hud.nudgeWave(this.nudging);
   }
 
   get selected(): number {
@@ -177,11 +217,6 @@ export class Session {
       const t = towerAt(this.world, sel);
       if (t) hud.openTower(t, this.info(t.id), s.gold);
     }
-    if (!this.hintShown && s.phase === 'prep' && s.towers.length === 0 && this.world.level.index === 0) {
-      hud.hint('Touchez un quai pour bâtir une tour, ou une roue dentée pour aiguiller l’écluse.');
-      this.hintShown = true;
-    } else if (this.hintShown && (s.towers.length > 0 || s.phase !== 'prep')) {
-      hud.hint(null);
-    }
+    this.refreshGuide(hud);
   }
 }

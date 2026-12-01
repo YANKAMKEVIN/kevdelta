@@ -2,7 +2,8 @@ import { Audio } from './audio/audio';
 import { newBotMemory } from './bot/bot';
 import { LEVELS, levelById } from './data/levels';
 import { Session } from './game/session';
-import { campaignDone, recordEndless, recordWin, type Outcome } from './meta/progression';
+import type { RewardContext } from './meta/praise';
+import { campaignDone, endlessUnlocked, ENDLESS_UNLOCK_INDEX, recordEndless, recordWin, type Outcome } from './meta/progression';
 import { modsFromRanks } from './meta/upgrades';
 import { BrowserStore } from './platform/storage';
 import { QUALITY, Renderer } from './render/renderer';
@@ -290,6 +291,11 @@ export class App implements UiApi {
       onCheckpoint: () => this.checkpointNow(),
       toast: (t) => this.toast(t),
       vibrate: this.save.settings.vibrate,
+      guide: !this.save.guided && world.level.index === 0,
+      onGuided: () => {
+        this.save.guided = true;
+        this.persist();
+      },
     });
     this.session.speed = this.save.settings.speed;
     hud.setSpeed(this.session.speed);
@@ -349,10 +355,19 @@ export class App implements UiApi {
     const level = levelById(s.levelId);
     const nextLevel = level && s.phase === 'won' ? LEVELS[level.index + 1] : undefined;
     const finale = !!level && s.phase === 'won' && level.index === LEVELS.length - 1 && campaignDone(p) && !p.ending;
+    const firstWin = !!outcome && outcome.stars > 0 && outcome.newStars === outcome.stars;
+    const reward: RewardContext = {
+      stars: outcome?.stars ?? 0,
+      next: nextLevel ? { number: nextLevel.index + 1, name: nextLevel.name } : null,
+      endlessJustOpened: firstWin && level?.index === ENDLESS_UNLOCK_INDEX,
+      levelsToEndless: level && !endlessUnlocked(p) ? Math.max(0, ENDLESS_UNLOCK_INDEX - level.index) : 0,
+      finale,
+      endlessBest: p.endlessBest,
+    };
     window.setTimeout(() => {
       if (this.session?.world !== world) return;
       this.modal(
-        resultsPanel(s, s.endless ? 'La Grande Crue' : level?.name ?? '', outcome, endlessGain, {
+        resultsPanel(s, { name: s.endless ? 'La Grande Crue' : level?.name ?? '', index: level?.index ?? 0 }, outcome, endlessGain, reward, {
           retry: () => this.startLevel(s.levelId, s.hard),
           next: finale
             ? () => {

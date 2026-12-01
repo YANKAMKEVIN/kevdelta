@@ -29,7 +29,7 @@
 @keyframes hurt { 30% { transform: translateX(-4px); color: var(--danger); } 60% { transform: translateX(4px); } }
 .hud-wave { flex: 1; text-align: center; font-family: var(--title); font-size: 17px; color: var(--brass-light); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .hud-wave small { display: block; font-family: var(--body); font-size: 11px; color: var(--cream-dim); letter-spacing: 0.04em; }
-.hud-top .btn.icon { width: 42px; min-height: 42px; }
+.hud-top .btn.icon { width: 44px; min-height: 44px; }
 .speed-btn { font: 800 14px var(--body) !important; }
 
 .hud-bottom {
@@ -96,7 +96,10 @@
 .tower-card .cost { font-size: 13px; font-weight: 800; color: #ffd36b; display: inline-flex; align-items: center; gap: 2px; }
 .tower-card .cost .ico { width: 13px; height: 13px; }
 .tower-card.on { border-color: var(--brass-light); background: rgba(217, 164, 65, 0.22); box-shadow: 0 0 16px rgba(246, 210, 127, 0.3); }
-.tower-card.poor { opacity: 0.45; }
+/* Trop chère : icône éteinte et prix barré, lisibles sans la couleur. */
+.tower-card.poor canvas { filter: grayscale(1) brightness(0.55); }
+.tower-card.poor .nm { color: var(--cream-dim); }
+.tower-card.poor .cost { color: #ff9c8a; text-decoration: line-through; }
 .tray-actions { display: flex; gap: 8px; margin-top: 10px; }
 .tray-actions .btn { flex: 1; padding: 10px 8px; min-height: 48px; font-size: 14px; flex-direction: column; gap: 1px; }
 .tray-actions .btn small { font-size: 12px; font-weight: 800; }
@@ -105,8 +108,10 @@
 .tower-icon-big { width: 52px; height: 52px; flex: none; }
 .hint {
   position: absolute;
-  left: 50%;
-  transform: translateX(-50%);
+  left: 16px;
+  right: 16px;
+  margin: 0 auto;
+  z-index: 7;
   bottom: calc(92px + var(--safe-bottom));
   background: rgba(8, 24, 28, 0.92);
   border: 1px solid rgba(217, 164, 65, 0.6);
@@ -114,9 +119,36 @@
   border-radius: 14px;
   font-size: 14px;
   font-weight: 600;
-  width: max-content;
-  max-width: calc(100% - 32px);
+  width: fit-content;
   text-align: center;
   pointer-events: none;
   animation: fade-in 0.3s ease both;
+}
+
+/* La consigne passe au-dessus du tiroir quand il est ouvert. */
+.hud.has-tray .hint { bottom: calc(var(--tray-h, 200px) + 10px); }
+
+/* Premier geste guidé : cible éclairée, reste assombri, main fantôme. Rien ne prend les touchers. */
+.coach { position: absolute; inset: 0; z-index: 6; overflow: hidden; pointer-events: none; }
+.coach[hidden] { display: none; }
+.coach-spot { position: absolute; border-radius: 12px; border: 2px solid var(--brass-light); box-shadow: 0 0 0 200vmax rgba(4, 12, 15, 0.5); }
+.coach-spot::after { content: ''; position: absolute; inset: -7px; border-radius: 17px; border: 2px solid var(--brass-light); animation: coach-ring 1.4s ease-out infinite; }
+.coach-hand { position: absolute; width: 54px; height: 68px; margin: -2px 0 0 -24px; filter: drop-shadow(0 4px 6px rgba(0, 0, 0, 0.55)); animation: coach-tap 1.4s ease-in-out infinite; }
+.coach-hand svg { width: 100%; height: 100%; display: block; }
+/* Retournée : le bout de l'index (en bas après rotation) reste sur le point visé. */
+.coach-hand.flip { margin: -66px 0 0 -30px; animation-name: coach-tap-flip; }
+@keyframes coach-tap-flip { 0%, 100% { transform: translate(-8px, -16px) rotate(180deg); } 45%, 62% { transform: rotate(180deg) scale(0.94); } }
+@keyframes coach-ring { from { transform: scale(0.92); opacity: 0.9; } to { transform: scale(1.22); opacity: 0; } }
+@keyframes coach-tap { 0%, 100% { transform: translate(12px, 16px); } 45%, 62% { transform: translate(0, 0) scale(0.94); } }
+/* Après le premier geste : « Lancer la vague » respire jusqu'à ce qu'on le touche. */
+.wave-btn.nudge { animation: nudge 1.2s ease-in-out infinite; }
+/* Halo et éclat seulement : le bouton ne bouge pas sous le doigt. */
+@keyframes nudge { 50% { filter: brightness(1.14); box-shadow: 0 3px 0 #5a3810, 0 0 0 5px rgba(246, 210, 127, 0.4), 0 6px 14px rgba(0, 0, 0, 0.35); } }
+
+/* Téléphones étroits : la barre du haut se resserre pour garder « Vague n / N » lisible. */
+@media (max-width: 380px) {
+  .hud-top { gap: 6px; padding-left: 8px; padding-right: 8px; }
+  .hud-stat { min-width: 0; padding: 6px 9px 6px 7px; font-size: 16px; }
+  .hud-stat .ico { width: 20px; height: 20px; }
+  .hud-wave { font-size: 15px; }
 }
