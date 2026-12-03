@@ -191,7 +191,10 @@ export function damage(world: World, e: Enemy, amount: number, pierce: number): 
   const armor = def.armor * (1 - pierce);
   const dealt = Math.max(amount * 0.25, amount - armor);
   e.hp = round3(e.hp - dealt);
-  if (e.hp > 0) return false;
+  if (e.hp > 0) {
+    emit(world, { type: 'hurt', id: e.id });
+    return false;
+  }
   kill(world, e);
   return true;
 }

@@ -3,6 +3,7 @@ import { ENEMIES } from '../data/enemies';
 import type { Enemy, Shot, SimState } from '../sim/state';
 import { enemySprite, FRAMES } from './enemyArt';
 import { towerSprite } from './towerArt';
+import { hurtPulse } from './juice';
 
 export interface View {
   ts: number;
@@ -53,7 +54,7 @@ function facingOf(facing: Facing, e: Enemy): number {
   return f.a;
 }
 
-export function drawEnemies(g: CanvasRenderingContext2D, s: SimState, v: View, facing: Facing, t: number, flying: boolean): void {
+export function drawEnemies(g: CanvasRenderingContext2D, s: SimState, v: View, facing: Facing, t: number, flying: boolean, hurt?: ReadonlyMap<number, number>): void {
   const px = Math.round(v.ts * v.dpr);
   for (const e of s.enemies) {
     const def = ENEMIES[e.type];
@@ -82,10 +83,19 @@ export function drawEnemies(g: CanvasRenderingContext2D, s: SimState, v: View, f
     }
     let jx = 0;
     if (e.ramT > 0) jx = Math.sin(t * 60) * r * 0.12;
+    const age = hurt?.get(e.id);
+    const hp = hurtPulse(age ?? -1);
     g.save();
     g.translate(x + jx, y);
     g.rotate(a);
+    g.scale(hp.sx, hp.sy);
     g.drawImage(spr, -size / 2, -size / 2, size, size);
+    if (hp.flash > 0) {
+      // Éclair blanc : la silhouette du Vasard s'illumine un instant.
+      g.globalAlpha = hp.flash;
+      g.drawImage(whiteOf(spr), -size / 2, -size / 2, size, size);
+      g.globalAlpha = 1;
+    }
     g.restore();
     if (e.slow > 0 && !flying) {
       g.strokeStyle = 'rgba(140,220,255,0.7)';
@@ -97,6 +107,26 @@ export function drawEnemies(g: CanvasRenderingContext2D, s: SimState, v: View, f
     if (e.stunT > 0) drawNet(g, x, y, r * 1.3);
     if (e.hp < e.maxHp) drawHp(g, x, y - r - v.ts * 0.12, e, v.ts, def.ability === 'boss');
   }
+}
+
+const whites = new WeakMap<CanvasImageSource, HTMLCanvasElement>();
+
+/** Silhouette blanche d'un sprite (mise en cache), pour l'éclair du coup. */
+function whiteOf(spr: HTMLCanvasElement): HTMLCanvasElement {
+  let c = whites.get(spr);
+  if (c) return c;
+  c = document.createElement('canvas');
+  c.width = spr.width;
+  c.height = spr.height;
+  const x = c.getContext('2d');
+  if (x) {
+    x.drawImage(spr, 0, 0);
+    x.globalCompositeOperation = 'source-in';
+    x.fillStyle = '#fffbea';
+    x.fillRect(0, 0, c.width, c.height);
+  }
+  whites.set(spr, c);
+  return c;
 }
 
 function drawNet(g: CanvasRenderingContext2D, x: number, y: number, r: number): void {

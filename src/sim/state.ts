@@ -116,6 +116,8 @@ export interface SimState {
 export type SimEvent =
   | { type: 'shot'; kind: TowerId; x: number; y: number }
   | { type: 'hit'; kind: TowerId; x: number; y: number }
+  /** Un Vasard encaisse un coup sans mourir (rendu seulement : tressaillement). */
+  | { type: 'hurt'; id: number }
   | { type: 'splash'; x: number; y: number; r: number }
   | { type: 'pulse'; x: number; y: number; r: number }
   | { type: 'kill'; enemy: EnemyId; x: number; y: number; gold: number }

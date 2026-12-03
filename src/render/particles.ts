@@ -129,4 +129,8 @@ export interface FloatText {
   text: string;
   color: string;
   life: number;
+  /** Durée totale (pour le rebond d'apparition) ; 1 s par défaut. */
+  total?: number;
+  /** Grand salut (série) plutôt que simple gain. */
+  big?: boolean;
 }
