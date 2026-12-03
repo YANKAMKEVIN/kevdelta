@@ -1,6 +1,7 @@
 import { tileCenter } from '../core/grid';
 import type { TowerId } from '../core/types';
 import { DISTRICTS } from '../data/districts';
+import { ENEMIES } from '../data/enemies';
 import { towerLevel } from '../data/towers';
 import type { SimEvent } from '../sim/state';
 import type { World } from '../sim/world';
@@ -14,6 +15,17 @@ import { Particles } from './particles';
 import { computeFlow, drawFlow, renderWaterBase, type FlowVec } from './water';
 import { clearTowerCache } from './towerArt';
 import { clearEnemyCache } from './enemyArt';
+import { bannerScale, coinCount, coinPos, coinsDone, HURT_DUR, streakCount, streakWord, textPop, vibeFor } from './juice';
+
+/** Pièces lâchées par un Vasard abattu, en vol vers le compteur d'or (coordonnées écran CSS). */
+interface CoinFlight {
+  x: number;
+  y: number;
+  n: number;
+  age: number;
+  /** Or porté par la volée : le compteur ne l'affiche qu'à l'arrivée. */
+  gold: number;
+}
 
 export interface Overlay {
   /** Case sélectionnée (quai vide ou tour). */
@@ -56,6 +68,19 @@ export class Renderer {
   private nextBolt = 6;
   private insets: Insets = { top: 0, bottom: 0, left: 0, right: 0 };
   onThunder: (() => void) | null = null;
+  /** Tressaillement des Vasards touchés : identifiant → âge du coup (s). */
+  readonly hurt = new Map<number, number>();
+  private coins: CoinFlight[] = [];
+  private killTimes: number[] = [];
+  private clock = 0;
+  /** Point d'arrivée des pièces (centre du compteur d'or), en coordonnées écran CSS. */
+  coinTarget: (() => { x: number; y: number } | null) | null = null;
+  /** Appelé quand une volée de pièces touche le compteur. */
+  onCoins: (() => void) | null = null;
+  /** Vibration demandée (motif Android). */
+  onVibe: ((pattern: number[]) => void) | null = null;
+  /** Compteurs pour les tests de bout en bout. */
+  readonly juiceStats = { hurts: 0, coins: 0, landed: 0, streaks: 0, best: 0 };
 
   constructor(readonly canvas: HTMLCanvasElement) {
     const g = canvas.getContext('2d', { alpha: false });
@@ -68,6 +93,9 @@ export class Renderer {
     this.facing.clear();
     this.origins.clear();
     this.recoil.clear();
+    this.hurt.clear();
+    this.coins = [];
+    this.killTimes = [];
     this.particles.clear();
     this.fx = newFx();
     this.gateAnim = [];
@@ -128,7 +156,29 @@ export class Renderer {
     const w = this.world;
     if (!w) return;
     applyFx(this.fx, this.particles, w.board, events);
+    const v = this.view();
     for (const e of events) {
+      if (e.type === 'hurt') {
+        this.hurt.set(e.id, 0);
+        this.juiceStats.hurts++;
+      } else if (e.type === 'kill') {
+        const boss = ENEMIES[e.enemy].ability === 'boss';
+        const n = coinCount(e.gold) + (boss ? 4 : 0);
+        if (this.coins.length < 24) this.coins.push({ x: v.ox + e.x * v.ts, y: v.oy + e.y * v.ts, n: Math.min(10, n), age: 0, gold: e.gold });
+        this.juiceStats.coins += n;
+        this.killTimes.push(this.clock);
+        this.killTimes = this.killTimes.filter((t) => this.clock - t <= 1.4);
+        const streak = streakCount(this.killTimes, this.clock);
+        this.juiceStats.best = Math.max(this.juiceStats.best, streak);
+        const word = streakWord(streak);
+        if (word) {
+          this.fx.texts.push({ x: e.x, y: e.y - 0.6, text: word, color: '#fff2c4', life: 1.3, total: 1.3, big: true });
+          this.juiceStats.streaks++;
+          this.onVibe?.(vibeFor('streak'));
+        }
+        if (boss) this.onVibe?.(vibeFor('boss'));
+      } else if (e.type === 'waveStart') this.onVibe?.(vibeFor('wave'));
+      else if (e.type === 'leak') this.onVibe?.(vibeFor('leak'));
       if (e.type === 'shot') {
         const t = w.state.towers.find((tt) => {
           const c = tileCenter(w.board, tt.tile);
@@ -153,6 +203,11 @@ export class Renderer {
     if (!w || !this.ground || !this.water) return;
     this.particles.update(dt);
     updateFx(this.fx, dt);
+    this.clock += dt;
+    for (const [id, age] of this.hurt) {
+      if (age + dt >= HURT_DUR) this.hurt.delete(id);
+      else this.hurt.set(id, age + dt);
+    }
     for (const [id, k] of this.recoil) {
       const nk = k - dt * 6;
       if (nk <= 0) this.recoil.delete(id);
@@ -175,12 +230,13 @@ export class Renderer {
     drawGates(g, w.board, w.state, v.ts, v.ox, v.oy, t, this.gateAnim);
     this.drawOverlay(g, w, v, overlay, t);
     drawTowers(g, w.board, w.state, v, this.recoil);
-    drawEnemies(g, w.state, v, this.facing, t, false);
+    drawEnemies(g, w.state, v, this.facing, t, false, this.hurt);
     drawShots(g, w.state.shots, v, this.origins);
     this.particles.draw(g, v.ts, v.ox, v.oy);
-    drawEnemies(g, w.state, v, this.facing, t, true);
+    drawEnemies(g, w.state, v, this.facing, t, true, this.hurt);
     this.drawAmbient(g, w, v, t, dt, d.id, mw, mh);
     this.drawTexts(g, v);
+    this.drawCoins(g, dt);
     if (this.facing.size > w.state.enemies.length + 50) {
       const ids = new Set(w.state.enemies.map((e) => e.id));
       for (const id of this.facing.keys()) if (!ids.has(id)) this.facing.delete(id);
@@ -281,8 +337,10 @@ export class Renderer {
     g.textBaseline = 'middle';
     for (const tx of this.fx.texts) {
       g.globalAlpha = Math.min(1, tx.life * 2);
-      g.font = `800 ${Math.round(v.ts * 0.36)}px Figtree, system-ui, sans-serif`;
-      g.lineWidth = 3;
+      const pop = textPop(tx.life, tx.total ?? 1);
+      g.font = `900 ${Math.round(v.ts * (tx.big ? 0.62 : 0.44) * pop)}px Figtree, system-ui, sans-serif`;
+      g.lineWidth = tx.big ? 5 : 3.5;
+      g.lineJoin = 'round';
       g.strokeStyle = 'rgba(15,10,5,0.8)';
       g.strokeText(tx.text, v.ox + tx.x * v.ts, v.oy + tx.y * v.ts);
       g.fillStyle = tx.color;
@@ -295,6 +353,21 @@ export class Renderer {
       const cx = this.layout.ox + (this.world?.board.w ?? 9) * v.ts * 0.5;
       const cy = this.layout.oy + v.ts * 3.2;
       g.globalAlpha = Math.max(0, a);
+      const bs = bannerScale(b.life);
+      // Bandeau sombre derrière le titre, pour qu'il se lise sur l'eau.
+      const bw = this.layout.width;
+      const bandH = v.ts * 1.9 * Math.max(0.2, bs);
+      const band = g.createLinearGradient(0, cy - bandH / 2, 0, cy + bandH / 2);
+      band.addColorStop(0, 'rgba(8,14,18,0)');
+      band.addColorStop(0.25, 'rgba(8,14,18,0.62)');
+      band.addColorStop(0.75, 'rgba(8,14,18,0.62)');
+      band.addColorStop(1, 'rgba(8,14,18,0)');
+      g.fillStyle = band;
+      g.fillRect(0, cy - bandH / 2 + v.ts * 0.2, bw, bandH);
+      g.save();
+      g.translate(cx, cy);
+      g.scale(bs, bs);
+      g.translate(-cx, -cy);
       g.font = `400 ${Math.round(v.ts * 0.95)}px Marcellus, Georgia, serif`;
       g.lineWidth = 5;
       g.strokeStyle = 'rgba(20,12,4,0.75)';
@@ -306,7 +379,60 @@ export class Renderer {
       g.strokeText(b.sub, cx, cy + v.ts * 0.75);
       g.fillStyle = '#f5ead2';
       g.fillText(b.sub, cx, cy + v.ts * 0.75);
+      g.restore();
       g.globalAlpha = 1;
     }
+  }
+
+  /** Or encore en vol (pas encore affiché par le compteur). */
+  pendingGold(): number {
+    let sum = 0;
+    for (const c of this.coins) sum += c.gold;
+    return sum;
+  }
+
+  /** Pièces qui volent du Vasard abattu jusqu'au compteur d'or ; le compteur rebondit à leur arrivée. */
+  private drawCoins(g: CanvasRenderingContext2D, dt: number): void {
+    if (!this.coins.length) return;
+    const to = this.coinTarget?.() ?? { x: this.layout.width * 0.3, y: 24 };
+    const r = Math.max(7, this.layout.ts * 0.22);
+    const keep: CoinFlight[] = [];
+    for (const c of this.coins) {
+      c.age += dt;
+      for (let i = 0; i < c.n; i++) {
+        const p = coinPos(c, to, i, c.age);
+        if (!p) continue;
+        const rr = r * p.scale;
+        // Traînée dorée derrière la pièce en vol.
+        const back = coinPos(c, to, i, c.age - 0.05);
+        if (back && c.age > 0.15) {
+          g.strokeStyle = 'rgba(255,214,90,0.45)';
+          g.lineWidth = rr * 1.1;
+          g.lineCap = 'round';
+          g.beginPath();
+          g.moveTo(back.x, back.y);
+          g.lineTo(p.x, p.y);
+          g.stroke();
+        }
+        const spin = Math.abs(Math.cos(c.age * 9 + i));
+        g.fillStyle = '#a8650f';
+        g.beginPath();
+        g.ellipse(p.x, p.y + rr * 0.18, rr * Math.max(0.3, spin), rr, 0, 0, Math.PI * 2);
+        g.fill();
+        g.fillStyle = '#ffd34d';
+        g.beginPath();
+        g.ellipse(p.x, p.y, rr * Math.max(0.25, spin) * 0.92, rr * 0.92, 0, 0, Math.PI * 2);
+        g.fill();
+        g.fillStyle = 'rgba(255,250,215,0.9)';
+        g.beginPath();
+        g.ellipse(p.x - rr * 0.25 * spin, p.y - rr * 0.3, rr * 0.22 * spin + 0.5, rr * 0.18, 0, 0, Math.PI * 2);
+        g.fill();
+      }
+      if (c.age >= coinsDone(c.n)) {
+        this.juiceStats.landed++;
+        this.onCoins?.();
+      } else keep.push(c);
+    }
+    this.coins = keep;
   }
 }

@@ -55,6 +55,10 @@ export class Session {
   constructor(private readonly o: SessionOptions) {
     this.world = o.world;
     o.renderer.setWorld(this.world);
+    const r = o.renderer;
+    r.onVibe = o.vibrate && !o.attract ? (p) => navigator.vibrate?.(p) : null;
+    r.coinTarget = o.hud ? () => o.hud?.goldPoint() ?? null : null;
+    r.onCoins = o.hud ? () => o.hud?.coinsLanded() : null;
     if (o.attract) this.bot = newBotMemory();
     this.guiding = !!o.guide && !!o.hud && !guideDone({ phase: this.world.state.phase, towers: this.world.state.towers.length });
     if (this.guiding) this.guideTile = guideTile(this.world.board);
@@ -132,7 +136,6 @@ export class Session {
     if (!this.o.attract) for (const e of events) this.o.audio.play(e);
     for (const e of events) {
       if (e.type === 'waveStart' && !this.o.attract) this.o.onCheckpoint?.(this.world);
-      if (e.type === 'leak' && this.o.vibrate && !this.o.attract) navigator.vibrate?.(40);
     }
   }
 
@@ -211,6 +214,7 @@ export class Session {
     const hud = this.o.hud;
     if (!hud) return;
     const s = this.world.state;
+    hud.pending = this.o.renderer.pendingGold();
     hud.update(s, this.info(-1));
     const sel = this.overlay.selected;
     if (sel >= 0 && hud.trayOpen) {

@@ -14,6 +14,8 @@ export interface TestHook {
   guide(): string | null;
   /** Bouton retour du téléphone, comme dans l'appli Android ; renvoie l'action choisie. */
   back(): string;
+  /** Retour de jeu : coups encaissés, pièces lâchées et arrivées, séries saluées, plus longue série. */
+  juice(): { hurts: number; coins: number; landed: number; streaks: number; best: number };
 }
 
 declare global {
@@ -36,6 +38,7 @@ export function installTestHook(app: App): void {
       if (a !== 'quitter') app.retour(a);
       return a;
     },
+    juice: () => ({ ...app.renderer.juiceStats }),
     tileCenter: (tile) => {
       const L = app.renderer.layout;
       const w = app.session?.world.board.w ?? 9;

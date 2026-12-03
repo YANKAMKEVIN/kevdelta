@@ -72,6 +72,18 @@ Les couleurs sont vérifiées par `tests/unit/palette.test.ts` : les couleurs de
 
 Sur une machine où le port 4317 est pris : `KEVDELTA_PORT=<port> npm run e2e`.
 
+## Le canal qui répond (v1.3)
+
+Chaque coup se sent, comme dans les meilleurs tower defense mobiles :
+
+- **Tressaillement** : un Vasard touché s'écrase et s'illumine de blanc pendant 0,14 s.
+- **Pièces qui volent** : un Vasard abattu lâche 1 à 6 pièces (10 pour un boss) qui jaillissent puis filent en arc, avec une traînée dorée, jusqu'au compteur d'or. Le compteur ne compte l'or qu'à leur arrivée, puis rebondit et brille. L'or disponible pour bâtir, lui, est crédité tout de suite.
+- **Séries** : 3, 5, 8 et 12 Vasards abattus en moins de 1,4 s sont salués (« Triplé ! », « Carnage ! », « Razzia ! », « Grand nettoyage ! »).
+- **Textes et bannière** : les gains rebondissent à l'apparition, et la bannière de vague entre avec un rebond sur un bandeau sombre lisible.
+- **Vibrations** (réglage « Vibrations ») : boss abattu, série, début de vague et fuite, chacun avec son motif.
+
+Les calculs sont des fonctions pures dans `src/render/juice.ts` (tests : `tests/unit/juice.test.ts`). Le test de bout en bout `tests/e2e/juice.spec.ts` vérifie en temps réel que les coups et les pièces arrivent, et que le compteur finit par afficher l'or exact de la partie.
+
 ## Architecture
 
 ```

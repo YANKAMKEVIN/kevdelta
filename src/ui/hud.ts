@@ -49,6 +49,9 @@ export class Hud {
   private tray: HTMLElement | null = null;
   private trayKey = '';
   private hintEl: HTMLElement | null = null;
+  /** Or encore en vol vers le compteur (fixé par la session à chaque image). */
+  pending = 0;
+  private lastReal = -1;
   private last = { lives: -1, gold: -1, wave: '', btn: '', flush: -1 };
   private chosen: TowerId | null = null;
   private coach = new Coach();
@@ -105,12 +108,17 @@ export class Hud {
       this.lives.textContent = String(s.lives);
       this.last.lives = s.lives;
     }
-    const gold = Math.floor(s.gold);
+    // Le compteur montre l'or déjà arrivé : celui des pièces en vol s'ajoute quand elles le touchent.
+    const real = Math.floor(s.gold);
+    const gold = Math.max(0, Math.min(real, real - Math.floor(this.pending)));
     if (gold !== this.last.gold) {
       if (gold > this.last.gold && this.last.gold >= 0) this.flashClass(this.goldBox, 'bump');
       this.gold.textContent = String(gold);
       this.last.gold = gold;
-      if (this.tray) this.refreshAffordability(gold);
+    }
+    if (real !== this.lastReal) {
+      this.lastReal = real;
+      if (this.tray) this.refreshAffordability(real);
     }
     const total = s.endless ? '∞' : String(s.totalWaves);
     const sub = s.endless ? 'La Grande Crue' : s.phase === 'prep' ? 'Préparez vos défenses' : s.phase === 'between' ? 'Accalmie' : 'La Vase remonte';
@@ -164,6 +172,19 @@ export class Hud {
   }
 
   /** Volet de construction sur un quai libre. */
+  /** Centre du compteur d'or (coordonnées écran CSS), où volent les pièces. */
+  goldPoint(): { x: number; y: number } | null {
+    const r = this.goldBox.getBoundingClientRect();
+    if (!r.width) return null;
+    const icon = this.goldBox.querySelector('svg')?.getBoundingClientRect();
+    return icon && icon.width ? { x: icon.left + icon.width / 2, y: icon.top + icon.height / 2 } : { x: r.left + r.height / 2, y: r.top + r.height / 2 };
+  }
+
+  /** Une volée de pièces touche le compteur : il rebondit et brille. */
+  coinsLanded(): void {
+    this.flashClass(this.goldBox, 'coin-hit');
+  }
+
   openBuild(tile: number, gold: number): void {
     const key = `build:${tile}`;
     if (this.trayKey === key) return;

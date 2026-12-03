@@ -41,7 +41,7 @@ export function applyFx(fx: FxState, p: Particles, board: Board, events: readonl
         p.burst(e.x, e.y, big ? 60 : 12, big ? 3 : 1.8, big ? 1.2 : 0.6, big ? 0.14 : 0.08, '#2a2430', 2);
         p.burst(e.x, e.y, big ? 30 : 5, 1.4, 0.7, 0.06, EYE);
         p.ring(e.x, e.y, big ? 2.5 : 0.5, 0.4, 'rgba(190,240,230,0.6)');
-        fx.texts.push({ x: e.x, y: e.y - 0.2, text: `+${e.gold}`, color: '#ffd36b', life: 1 });
+        fx.texts.push({ x: e.x, y: e.y - 0.2, text: `+${e.gold}`, color: '#ffd36b', life: 1, total: 1 });
         if (big) {
           fx.shake = Math.max(fx.shake, 1);
           fx.flash = 0.6;
@@ -51,7 +51,7 @@ export function applyFx(fx: FxState, p: Particles, board: Board, events: readonl
       }
       case 'leak':
         p.burst(e.x, e.y, 18, 2, 0.8, 0.09, '#1f1a26', 1);
-        fx.texts.push({ x: e.x, y: e.y - 0.3, text: `−${e.lives}`, color: '#ff6b6b', life: 1.2 });
+        fx.texts.push({ x: e.x, y: e.y - 0.3, text: `−${e.lives}`, color: '#ff6b6b', life: 1.2, total: 1.2 });
         fx.shake = Math.max(fx.shake, 0.35 + e.lives * 0.05);
         fx.flash = Math.max(fx.flash, 0.25);
         fx.flashColor = '#ff3b3b';
@@ -60,13 +60,13 @@ export function applyFx(fx: FxState, p: Particles, board: Board, events: readonl
         p.burst(e.x, e.y, 24, 3, 0.6, 0.07, '#ffcf6b');
         p.burst(e.x, e.y, 10, 1.5, 0.8, 0.1, '#7a4f2c', 2);
         fx.shake = Math.max(fx.shake, 0.6);
-        fx.texts.push({ x: e.x, y: e.y - 0.4, text: 'Vanne enfoncée !', color: '#ffcf6b', life: 1.4 });
+        fx.texts.push({ x: e.x, y: e.y - 0.4, text: 'Vanne enfoncée !', color: '#ffcf6b', life: 1.4, total: 1.4 });
         break;
       case 'jam': {
         const tile = board.gatePair.findIndex((p0) => p0 === e.pair);
         if (tile >= 0) {
           const c = tileCenter(board, tile);
-          fx.texts.push({ x: c.x, y: c.y - 0.4, text: 'Grippée !', color: EYE, life: 1.2 });
+          fx.texts.push({ x: c.x, y: c.y - 0.4, text: 'Grippée !', color: EYE, life: 1.2, total: 1.2 });
           p.burst(c.x, c.y, 10, 1.4, 0.6, 0.06, EYE);
         }
         break;
@@ -91,7 +91,7 @@ export function applyFx(fx: FxState, p: Particles, board: Board, events: readonl
       case 'sell': {
         const c = tileCenter(board, e.tile);
         p.burst(c.x, c.y, 12, 1.4, 0.6, 0.08, '#cbbd9a', 1.5);
-        fx.texts.push({ x: c.x, y: c.y - 0.3, text: `+${e.gold}`, color: '#ffd36b', life: 1 });
+        fx.texts.push({ x: c.x, y: c.y - 0.3, text: `+${e.gold}`, color: '#ffd36b', life: 1, total: 1 });
         break;
       }
       case 'flush':
