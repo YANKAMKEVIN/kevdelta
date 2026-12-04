@@ -1,6 +1,6 @@
 {
   "name": "kevdelta",
-  "version": "1.3.0",
+  "version": "1.4.0",
   "description": "Kevdelta : tower defense original où l'on aiguille les canaux d'une cité lacustre avec des écluses.",
   "private": true,
   "type": "module",
