@@ -73,6 +73,12 @@ describe('matière et forme : cyanotype, plaque de vanne', () => {
 
   it('la matière est dessinée en SVG embarqué : grain, grille, hachures', () => {
     for (const v of ['--grain', '--grille', '--hachures']) expect(read('plan.css')).toMatch(new RegExp(`${v}: url\\("data:image/svg\\+xml`));
+    // Aucun url() imbriqué dans un SVG embarqué : le grain, dont le filtre se référence lui-même, est en base64.
+    const sansCommentaires = css.replace(/\/\*[\s\S]*?\*\//g, '');
+    for (const m of sansCommentaires.matchAll(/url\("(data:[^"]*)"\)/g)) expect(m[1], m[1]!.slice(0, 60)).not.toMatch(/url\(/i);
+    const grain = sansCommentaires.match(/--grain: url\("data:image\/svg\+xml;base64,([A-Za-z0-9+/=]+)"\)/);
+    const svg = Buffer.from(grain![1]!, 'base64').toString('utf8');
+    expect(svg).toMatch(/^<svg xmlns='http:\/\/www\.w3\.org\/2000\/svg' width='220' height='220'>.*<feTurbulence[^>]*stitchTiles='stitch'.*filter='url\(#n\)'.*<\/svg>$/);
     for (const sel of ['.panel', '.screen.dim', '.title-screen', '.hud-top', '.hud-bottom', '.tray']) expect(css, sel).toMatch(new RegExp(`${sel.replace(/\./g, '\\.')} \\{[^}]*var\\(--grille\\), var\\(--grain\\), var\\(--bleu\\)`));
   });
 });
