@@ -1,27 +1,27 @@
+/* Kevdelta : plan d'ingénieur des écluses. Jetons, base, boutons, feuilles et fenêtres.
+   La matière (cyanotype, grille, cotes, volant) est dans plan.css. */
 :root {
-  --ink: #12181c;
-  --panel: rgba(13, 34, 40, 0.9);
-  --panel-solid: #0f262c;
-  --panel-top: #16383e;
-  --btn-ink: #2b1a06;
-  --brass-deep: #b7802b;
-  --teal-top: #2f7f7b;
-  --danger-top: #c4423a;
-  --panel-2: rgba(20, 52, 58, 0.92);
-  --brass: #d9a441;
-  --brass-light: #f6d27f;
-  --brass-dark: #8a5a1c;
-  --cream: #f4ead3;
-  --cream-dim: #c9bfa6;
-  --teal: #4fa3a0;
-  --verdigris: #4f9a88;
-  --chartreuse: #c8f04a;
-  --danger: #ff6b5b;
-  --amber: #ffbf47;
+  /* Palette de la planche : bleu cyanotype, trait blanc, cuivre des vannes, bleu nuit. */
+  --bleu: #0b4f8a;
+  --bleu-fond: #094577;
+  --nuit: #0a2238;
+  --trait: #f2f6fa;
+  --trait-doux: #c9daea;
+  --cuivre: #c77b3a;
+  --cuivre-clair: #e3a065;
+  --cuivre-pale: #f3c08e;
+  --cuivre-ombre: #8f5222;
+  --minium: #a8401f;
+  --minium-pale: #ffb4a0;
+  --acier: #8fa6bc;
+  --eau: #8cc0ec;
+  --regle: rgba(242, 246, 250, 0.55);
+  --voile: rgba(242, 246, 250, 0.1);
   --safe-top: env(safe-area-inset-top, 0px);
   --safe-bottom: env(safe-area-inset-bottom, 0px);
-  --title: 'Marcellus', Georgia, 'Times New Roman', serif;
+  --title: 'Big Shoulders Stencil', 'Arial Narrow', Impact, sans-serif;
   --body: 'Figtree', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --biseau: polygon(10px 0, 100% 0, 100% calc(100% - 10px), calc(100% - 10px) 100%, 0 100%, 0 10px);
 }
 
 * { box-sizing: border-box; }
@@ -29,9 +29,10 @@ html, body {
   margin: 0;
   height: 100%;
   overflow: hidden;
-  background: #0b1a1f;
-  color: var(--cream);
+  background: var(--nuit);
+  color: var(--trait);
   font-family: var(--body);
+  font-weight: 600;
   -webkit-tap-highlight-color: transparent;
   user-select: none;
   -webkit-user-select: none;
@@ -44,69 +45,73 @@ html, body {
 .ico { display: inline-flex; width: 1.2em; height: 1.2em; flex: none; }
 .ico svg { width: 100%; height: 100%; }
 
-/* Boutons */
+/* Bouton d'action : une plaque de vanne en cuivre, deux angles biseautés, deux rivets. */
 .btn {
-  font: 700 16px/1 var(--body);
-  color: var(--btn-ink);
-  background: linear-gradient(180deg, #ffe3a1 0%, var(--brass) 55%, var(--brass-deep) 100%);
-  border: 1.5px solid #6b4413;
-  border-radius: 14px;
-  padding: 13px 20px;
+  position: relative;
+  font: 900 19px/1 var(--title);
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--nuit);
+  background: linear-gradient(180deg, var(--cuivre-clair), var(--cuivre));
+  border: 0;
+  border-bottom: 4px solid var(--cuivre-ombre);
+  border-radius: 0;
+  clip-path: var(--biseau);
+  padding: 12px 20px 9px;
   min-height: 48px;
   display: inline-flex;
   align-items: center;
   justify-content: center;
   gap: 8px;
-  box-shadow: 0 3px 0 #5a3810, 0 6px 14px rgba(0, 0, 0, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.6);
   cursor: pointer;
-  transition: transform 0.08s, filter 0.15s;
-  letter-spacing: 0.01em;
+  transition: transform 0.08s;
 }
-.btn:active:not(:disabled) { transform: translateY(2px); box-shadow: 0 1px 0 #5a3810, 0 3px 8px rgba(0, 0, 0, 0.35); }
-.btn:disabled { filter: grayscale(0.85) brightness(0.7); cursor: default; }
+.btn::before, .btn::after { content: ''; position: absolute; width: 5px; height: 5px; border-radius: 50%; background: rgba(10, 34, 56, 0.6); pointer-events: none; }
+.btn::before { top: 6px; right: 7px; }
+.btn::after { bottom: 5px; left: 7px; }
+.btn:active:not(:disabled) { transform: translateY(2px); }
+.btn:focus-visible, button:focus-visible, input:focus-visible { outline: 3px solid var(--trait); outline-offset: 2px; }
+/* Plaque consignée : acier hachuré, comme une pièce en coupe. */
+.btn:disabled { background: var(--hachures), var(--acier); border-bottom-color: #5d748b; cursor: default; }
+/* Commande secondaire : une ligne de nomenclature, onglet blanc à gauche, filet dessous. */
 .btn.ghost {
-  color: var(--cream);
-  background: rgba(255, 255, 255, 0.06);
-  border: 1.5px solid rgba(217, 164, 65, 0.55);
-  box-shadow: none;
+  font-weight: 700;
+  font-size: 18px;
+  color: var(--trait);
+  background: var(--voile);
+  border: 0;
+  border-left: 4px solid var(--trait);
+  border-bottom: 1.5px solid var(--trait);
+  clip-path: none;
+  padding: 11px 16px 10px 14px;
 }
-.btn.teal {
-  color: #e9fffb;
-  background: linear-gradient(180deg, var(--teal-top) 0%, #256965 60%, #1b4f4c 100%);
-  border-color: #123c3a;
-  box-shadow: 0 3px 0 #123c3a, 0 6px 14px rgba(0, 0, 0, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.35);
-}
-.btn.danger { color: #fff; background: linear-gradient(180deg, var(--danger-top), #9c2f29); border-color: #6a1a14; box-shadow: 0 3px 0 #6a1a14; }
-.btn.icon { padding: 0; width: 46px; min-height: 46px; border-radius: 50%; flex: none; }
+.btn.ghost::before, .btn.ghost::after { content: none; }
+.btn.ghost:disabled { color: var(--trait-doux); background: var(--voile); border-color: var(--regle); }
+/* Plaque à volant : le libellé se cale à gauche, contre le volant. */
+.btn:has(.volant) { justify-content: flex-start; text-align: left; gap: 11px; padding-left: 11px; }
+.btn.danger { color: #fff; background: var(--minium); border-bottom-color: #6e2610; }
+.btn.icon { padding: 0; width: 48px; min-height: 48px; flex: none; }
 .btn.icon .ico { width: 22px; height: 22px; }
-.btn.big { font-size: 19px; padding: 16px 28px; min-height: 58px; border-radius: 18px; }
+.btn.big { font-size: 24px; padding: 14px 24px 11px; min-height: 60px; }
 
-/* Panneaux art nouveau */
+/* Feuille de plan : cyanotype, cadre au trait, repères de centrage en haut et en bas. */
 .panel {
   position: relative;
-  background: linear-gradient(180deg, rgba(22, 56, 62, 0.96), rgba(10, 30, 35, 0.97));
-  border: 1.5px solid var(--brass);
-  border-radius: 20px;
-  box-shadow: 0 18px 50px rgba(0, 0, 0, 0.55), inset 0 0 0 4px rgba(10, 30, 35, 0.9), inset 0 0 0 5px rgba(217, 164, 65, 0.35);
-  padding: 22px 20px;
+  background: var(--grille), var(--grain), var(--bleu);
+  border: 0;
+  border-radius: 0;
+  box-shadow: 0 18px 50px rgba(4, 14, 26, 0.6), inset 0 0 0 6px var(--bleu), inset 0 0 0 7.5px var(--trait);
+  padding: 24px 20px 22px;
 }
-.panel::before, .panel::after {
-  content: '';
-  position: absolute;
-  width: 46px;
-  height: 46px;
-  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 46 46'%3E%3Cpath d='M3 43 C3 20 20 3 43 3' fill='none' stroke='%23d9a441' stroke-width='2'/%3E%3Cpath d='M9 43 C9 26 26 9 43 9' fill='none' stroke='%23d9a441' stroke-width='1' opacity='.6'/%3E%3Ccircle cx='8' cy='38' r='3' fill='%23d9a441'/%3E%3Cpath d='M14 26 q6 -2 10 -10' fill='none' stroke='%23d9a441' stroke-width='1.4'/%3E%3C/svg%3E") no-repeat;
-  pointer-events: none;
-}
-/* Le contenu passe devant les volutes d'angle. */
+.panel::before, .panel::after { content: ''; position: absolute; left: 50%; width: 1.5px; height: 13px; background: var(--trait); pointer-events: none; }
+.panel::before { top: 0; }
+.panel::after { bottom: 0; }
 .panel > * { position: relative; z-index: 1; }
-.panel::before { top: 6px; left: 6px; }
-.panel::after { bottom: 6px; right: 6px; transform: rotate(180deg); }
-h1, h2, h3 { font-family: var(--title); font-weight: 400; margin: 0; letter-spacing: 0.02em; }
-h2 { font-size: 26px; color: var(--brass-light); }
-h3 { font-size: 19px; color: var(--brass-light); }
+h1, h2, h3 { font-family: var(--title); font-weight: 900; margin: 0; letter-spacing: 0.03em; text-transform: uppercase; line-height: 1; }
+h2 { font-size: 30px; color: var(--trait); }
+h3 { font-size: 21px; font-weight: 700; color: var(--trait); }
 p { margin: 0; line-height: 1.45; }
-.muted { color: var(--cream-dim); }
+.muted { color: var(--trait-doux); }
 .row { display: flex; gap: 10px; align-items: center; }
 .col { display: flex; flex-direction: column; gap: 12px; }
 .grow { flex: 1; }
@@ -123,21 +128,21 @@ p { margin: 0; line-height: 1.45; }
   -webkit-overflow-scrolling: touch;
   animation: fade-in 0.35s ease both;
 }
-.screen.dim { background: radial-gradient(ellipse at 50% 30%, #0f2a30, #050e12); }
-.screen-head { display: flex; align-items: center; gap: 12px; margin-bottom: 14px; }
+.screen.dim { background: var(--grille), var(--grain), var(--bleu); }
+/* En-tête d'écran : le titre repose sur une ligne de cote, avec ses deux traits d'attache. */
+.screen-head { position: relative; display: flex; align-items: center; gap: 12px; margin-bottom: 16px; padding-bottom: 10px; border-bottom: 1.5px solid var(--trait); }
+.screen-head::before, .screen-head::after { content: ''; position: absolute; bottom: -6px; width: 1.5px; height: 11px; background: var(--trait); }
+.screen-head::before { left: 0; }
+.screen-head::after { right: 0; }
 .screen-head h2 { flex: 1; }
 @keyframes fade-in { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
 @keyframes pop { 0% { transform: scale(0.4); opacity: 0; } 70% { transform: scale(1.15); opacity: 1; } 100% { transform: scale(1); } }
-@keyframes float { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-6px); } }
-@keyframes shine { from { background-position: -200% 0; } to { background-position: 200% 0; } }
 
-/* Fenêtres modales */
+/* Fenêtres modales : une feuille posée sur le plan, le reste passe au bleu nuit. */
 .modal-back {
   position: absolute;
   inset: 0;
-  background: rgba(4, 12, 15, 0.62);
-  backdrop-filter: blur(3px);
-  -webkit-backdrop-filter: blur(3px);
+  background: rgba(10, 34, 56, 0.8);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -147,33 +152,38 @@ p { margin: 0; line-height: 1.45; }
 }
 .modal { width: min(420px, 100%); max-height: 100%; overflow-y: auto; }
 
-/* Toast */
+/* Avis : une étiquette bleu nuit à onglet de cuivre. */
 .toast {
   position: absolute;
   left: 50%;
   top: calc(70px + var(--safe-top));
   transform: translateX(-50%);
-  background: rgba(10, 26, 30, 0.94);
-  border: 1px solid var(--brass);
-  border-radius: 999px;
-  padding: 9px 16px;
+  background: var(--nuit);
+  border-left: 5px solid var(--cuivre);
+  border-bottom: 1.5px solid var(--trait);
+  padding: 9px 14px;
   font-weight: 700;
   font-size: 14px;
   white-space: nowrap;
+  max-width: calc(100% - 24px);
+  overflow: hidden;
+  text-overflow: ellipsis;
   pointer-events: none;
-  animation: fade-in 0.2s ease both;
+  animation: toast-in 0.2s ease both;
   z-index: 30;
 }
+@keyframes toast-in { from { opacity: 0; } to { opacity: 1; } }
 
 /* Étoiles */
-.stars { display: inline-flex; gap: 2px; color: rgba(255, 255, 255, 0.18); }
+.stars { display: inline-flex; gap: 2px; color: rgba(242, 246, 250, 0.18); }
 /* Une étoile non gagnée est creuse : la différence ne tient pas qu'à la couleur. */
-.stars .ico:not(.on) path, .big-stars .ico:not(.on) path { fill: transparent; stroke: rgba(255, 255, 255, 0.5); }
-.stars .on { color: #ffd04d; }
+.stars .ico:not(.on) path, .big-stars .ico:not(.on) path { fill: transparent; stroke: rgba(242, 246, 250, 0.6); }
+.stars .on, .big-stars .on { color: var(--cuivre-pale); }
+.stars .on path, .big-stars .on path { stroke: var(--nuit); }
 .stars .ico { width: 18px; height: 18px; }
 
 /* Mouvement réduit : plus de file d'attente ni de boucles décoratives. */
 @media (prefers-reduced-motion: reduce) {
   .queued, .big-stars .on { animation-delay: 0s !important; }
-  .logo, .coach-hand, .coach-spot::after, .wave-btn.nudge { animation: none !important; }
+  .volant, .volant svg, .coach-hand, .coach-spot::after { animation: none !important; }
 }

@@ -4,6 +4,8 @@ import type { SimState } from '../../sim/state';
 import { artUrl } from '../art';
 import { button, h, svg } from '../dom';
 import { ICONS } from '../icons';
+import { volant } from '../plan';
+import { VERBE_REPRISE } from '../verbe';
 
 export interface ResultActions {
   retry(): void;
@@ -84,7 +86,7 @@ export function pausePanel(act: { resume(): void; restart(): void; options(): vo
     'div',
     { class: 'panel modal col', 'data-testid': 'pause-menu' },
     h('h2', { class: 'center row' }, 'Pause'),
-    button([svg(ICONS.play), 'Reprendre'], act.resume, 'btn big', { 'data-testid': 'resume-game' }),
+    button([volant('fixe'), VERBE_REPRISE], act.resume, 'btn big', { 'data-testid': 'resume-game' }),
     button([svg(ICONS.restart), 'Recommencer le niveau'], act.restart, 'btn ghost'),
     button([svg(ICONS.gear), 'Options'], act.options, 'btn ghost'),
     button([svg(ICONS.home), 'Sauvegarder et quitter'], act.quit, 'btn ghost', { 'data-testid': 'quit' }),

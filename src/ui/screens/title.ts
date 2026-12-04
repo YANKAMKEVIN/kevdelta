@@ -3,9 +3,9 @@ import { mainAction, type MainAction } from '../../meta/home';
 import type { UiApi } from '../api';
 import { button, h, svg } from '../dom';
 import { ICONS } from '../icons';
+import { cote, DETAIL_VANNE, repere, volant } from '../plan';
+import { VERBE, VERBE_REPRISE } from '../verbe';
 import { openBriefing } from './map';
-
-const ORNAMENT = `<svg viewBox="0 0 300 22" fill="none" stroke="#d9a441" stroke-width="1.5"><path d="M0 11h110M190 11h110"/><path d="M110 11c10-10 20-10 30 0s20 10 30 0" /><circle cx="150" cy="11" r="4" fill="#d9a441"/><path d="M118 11c6 6 14 6 20 0M162 11c6-6 14-6 20 0" opacity=".7"/></svg>`;
 
 function runMain(api: UiApi, a: MainAction): void {
   if (a.kind === 'resume') return api.resumeRun();
@@ -17,35 +17,52 @@ function runMain(api: UiApi, a: MainAction): void {
   openBriefing(api, level);
 }
 
-/** Accueil : un seul gros bouton d'action sous le pouce, le reste en commandes discrètes. */
+/** Accueil : la planche n° 01 du plan des écluses. Une plaque de vanne sous le pouce, la nomenclature en bas. */
 export function titleScreen(api: UiApi, artUrl: string | null): HTMLElement {
   const a = mainAction(api.save);
+  const resume = a.kind === 'resume';
   const main = button(
-    [svg(ICONS.play), h('span', { class: 'main-text' }, h('b', {}, a.label), h('small', {}, a.detail))],
+    [volant(), h('span', { class: 'main-text' }, h('b', {}, resume ? VERBE_REPRISE : VERBE), h('small', {}, resume ? a.detail : `${a.label} · ${a.detail}`))],
     () => runMain(api, a),
     'btn big main-btn',
-    { 'data-testid': a.kind === 'resume' ? 'resume' : 'main', 'data-action': a.kind },
+    { 'data-testid': resume ? 'resume' : 'main', 'data-action': a.kind },
   );
-  const dock = (icon: string, label: string, onClick: () => void, id: string) => button([svg(icon), h('span', {}, label)], onClick, 'btn ghost dock-btn', { 'data-testid': id });
+  const dock = (rep: string, icon: string, label: string, onClick: () => void, id: string) => button([repere(rep), svg(icon), h('span', {}, label)], onClick, 'btn ghost dock-btn', { 'data-testid': id });
+  const vue = h(
+    'div',
+    { class: `plan-vue${artUrl ? ' has-art' : ''}` },
+    artUrl ? null : svg(DETAIL_VANNE, 'vue-dessin'),
+    h('span', { class: 'vue-ech' }, 'Éch. 1:200'),
+    h('span', { class: 'vue-tag' }, 'Vue A · Odile aux vannes'),
+  );
   const el = h(
     'div',
-    { class: `screen title-screen${artUrl ? ' has-art' : ''}`, 'data-screen': 'title' },
-    h('div', { class: 'logo' }, h('div', { class: 'logo-word' }, 'KEVDELTA'), svg(ORNAMENT, 'logo-orn'), h('div', { class: 'logo-sub' }, 'Les écluses de Verlune')),
+    { class: 'screen title-screen', 'data-screen': 'title' },
+    h(
+      'div',
+      { class: 'plan-tete' },
+      h('div', { class: 'plan-sur' }, 'Service des écluses · Pl. 01'),
+      h('h1', { class: 'logo-word' }, 'Kevdelta'),
+      cote('Les écluses de Verlune'),
+      svg(DETAIL_VANNE, 'plan-detail'),
+    ),
+    vue,
     h('div', { class: 'title-main' }, main),
     h(
       'div',
       { class: 'title-dock' },
+      cote('Nomenclature'),
       h(
         'div',
         { class: 'dock-row' },
-        dock(ICONS.map, 'Carte', () => api.go('map'), 'play'),
-        dock(ICONS.anvil, 'Atelier', () => api.go('atelier'), 'atelier'),
-        dock(ICONS.book, 'Bestiaire', () => api.go('bestiary'), 'bestiary'),
-        dock(ICONS.gear, 'Options', () => api.go('options'), 'options'),
+        dock('A', ICONS.map, 'Carte', () => api.go('map'), 'play'),
+        dock('B', ICONS.anvil, 'Atelier', () => api.go('atelier'), 'atelier'),
+        dock('C', ICONS.book, 'Bestiaire', () => api.go('bestiary'), 'bestiary'),
+        dock('D', ICONS.gear, 'Options', () => api.go('options'), 'options'),
       ),
       h('div', { class: 'version' }, `Kevdelta v${__APP_VERSION__} · Tower defense original`),
     ),
   );
-  if (artUrl) el.style.setProperty('--art', `url("${artUrl}")`);
+  if (artUrl) vue.style.setProperty('--art', `url("${artUrl}")`);
   return el;
 }

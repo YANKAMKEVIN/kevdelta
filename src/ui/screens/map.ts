@@ -10,6 +10,8 @@ import { button, h, svg } from '../dom';
 import { ICONS } from '../icons';
 import { artUrl } from '../art';
 import { odilePortrait } from '../portrait';
+import { volant } from '../plan';
+import { VERBE } from '../verbe';
 
 export function starsRow(n: number, cls = 'stars'): HTMLElement {
   return h('span', { class: cls }, ...[0, 1, 2].map((i) => svg(ICONS.star, i < n ? 'ico on' : 'ico')));
@@ -123,7 +125,7 @@ export function openBriefing(api: UiApi, level: LevelSpec): void {
       'div',
       { class: 'row' },
       button('Retour', () => close(), 'btn ghost'),
-      button([svg(ICONS.play), 'Défendre'], () => {
+      button([volant('fixe'), VERBE], () => {
         close();
         if (!api.save.settings.seenIntro.includes(level.id)) api.save.settings.seenIntro.push(level.id);
         api.startLevel(level.id, hard);

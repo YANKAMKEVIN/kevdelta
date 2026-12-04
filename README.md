@@ -106,7 +106,7 @@ src/
 
 ## Direction artistique
 
-Cité de canaux Art nouveau : pierre crème, toits de terre cuite, coupoles de cuivre vert-de-gris, laiton et chêne pour les écluses, eau sarcelle, lanternes ambrées. La Vase est d'encre et de mousse, avec des yeux chartreuse. Titres en Marcellus, interface en Figtree (embarquées). Tout le décor, les tours et les Vasards sont dessinés par le code ; la bible de style des illustrations peintes est dans `tools/art/prompts/`.
+Cité de canaux Art nouveau : pierre crème, toits de terre cuite, coupoles de cuivre vert-de-gris, laiton et chêne pour les écluses, eau sarcelle, lanternes ambrées. La Vase est d'encre et de mousse, avec des yeux chartreuse. L'interface est un plan d'ingénieur des écluses : tirage cyanotype, traits blancs cotés, plaques de vanne en cuivre dont on tourne le volant (« Ouvrir les vannes »), titres au pochoir en Big Shoulders Stencil, texte en Figtree (polices embarquées, licence OFL dans `src/ui/fonts/`). Tout le décor, les tours et les Vasards sont dessinés par le code ; la bible de style des illustrations peintes est dans `tools/art/prompts/`.
 
 ## Développement
 

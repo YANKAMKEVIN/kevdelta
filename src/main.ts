@@ -1,8 +1,9 @@
-import '@fontsource/marcellus/400.css';
+import './ui/fonts/fonts.css';
 import '@fontsource/figtree/600.css';
 import '@fontsource/figtree/700.css';
 import '@fontsource/figtree/800.css';
 import './ui/styles.css';
+import './ui/plan.css';
 import './ui/screens.css';
 import './ui/hud.css';
 import { App, readLaunchOptions } from './app';

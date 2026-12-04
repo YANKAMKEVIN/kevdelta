@@ -4,7 +4,7 @@ import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, 
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { actionRetour } from '../../src/native/retour';
-import { checkWww, jsRefs } from '../../mobile/www-check.mjs';
+import { checkWww, cssRefs, jsRefs } from '../../mobile/www-check.mjs';
 
 const ROOT = new URL('../../', import.meta.url).pathname;
 const read = (p: string) => readFileSync(join(ROOT, p), 'utf8');
@@ -42,6 +42,26 @@ describe('appli Android', () => {
     expect(gradle).toContain('env.KEV_KEYSTORE');
     const ignored = read('android/.gitignore') + read('.gitignore');
     expect(ignored).toMatch(/\*\.keystore/);
+  });
+
+  it("le contrôle lit une adresse entre guillemets jusqu'au bout : SVG embarqué ignoré en entier, adresse en ligne à apostrophe repérée", () => {
+    const svg = `url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg'%3E%3Crect filter='url(%23n)'/%3E%3C/svg%3E")`;
+    expect(cssRefs(`a{background:${svg}}`)).toHaveLength(1);
+    expect(cssRefs(`a{background:${svg}}`)[0]).toMatch(/^data:image\/svg\+xml,/);
+    expect(cssRefs(`a{background:url("https://cdn.example/l'image.png")}`)).toEqual(["https://cdn.example/l'image.png"]);
+    expect(cssRefs(`a{background:url('b "c".png'), url( d.png )} @import "e.css"; @import 'f.css';`)).toEqual(['b "c".png', 'd.png', 'e.css', 'f.css']);
+    const dir = mkdtempSync(join(tmpdir(), 'kevchk-'));
+    try {
+      writeFileSync(join(dir, 'index.html'), '<link href="a.css" rel="stylesheet">');
+      writeFileSync(join(dir, 'a.css'), `a{background:${svg}} b{background:url("https://cdn.example/l'image.png")} c{background:url("absent d'ici.png")} d{filter:url(%23n)}`);
+      const p = checkWww(dir);
+      expect(p, p.join('\n')).toHaveLength(3);
+      expect(p.some((m) => m.includes("charge une ressource en ligne : https://cdn.example/l'image.png"))).toBe(true);
+      expect(p.some((m) => m.includes("absent d'ici.png"))).toBe(true);
+      expect(p.some((m) => m.includes('référence %23n'))).toBe(true); // hors d'un SVG embarqué, %23n reste un fichier à trouver
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
+    }
   });
 
   it('le contrôle des fichiers embarqués repère une ressource manquante ou en ligne', () => {
