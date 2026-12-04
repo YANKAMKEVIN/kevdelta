@@ -121,7 +121,7 @@ test('grille : un bouton sous le pouce, premier geste guidé en moins de 10 s, b
   // prochaine récompense en dernier, boutons utilisables tout de suite.
   await botFinish(page);
   await expect(page.getByTestId('results')).toHaveAttribute('data-result', 'won');
-  expect(WIN_TITLES as readonly string[]).toContain(await page.getByTestId('result-title').innerText());
+  expect(WIN_TITLES as readonly string[]).toContain(await page.getByTestId('result-title').textContent());
   await expect(page.getByTestId('result-line')).toContainText('Vasards vaincus');
   const queue = await page.locator('[data-testid=results] .queued').evaluateAll((els) => els.map((e) => ({ id: (e as HTMLElement).dataset.testid ?? '', i: Number(getComputedStyle(e).getPropertyValue('--i')), delay: parseFloat(getComputedStyle(e).animationDelay) })));
   for (const q of queue) expect(q.delay, 'un élément toutes les 300 ms').toBeCloseTo(q.i * 0.3, 5);

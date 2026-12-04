@@ -14,28 +14,26 @@ const token = (name: string): Rgb => {
 const CVD: Deficiency[] = ['protanopie', 'deutéranopie', 'tritanopie'];
 
 describe('palette : lisibilité', () => {
-  it('les textes sur les panneaux sombres tiennent 4,5:1', () => {
-    for (const bg of ['panel-solid', 'panel-top'] as const) {
-      for (const fg of ['cream', 'cream-dim', 'brass-light', 'amber'] as const) {
+  it('les textes sur la feuille cyanotype tiennent 4,5:1', () => {
+    for (const bg of ['bleu', 'bleu-fond', 'nuit'] as const) {
+      for (const fg of ['trait', 'trait-doux', 'cuivre-pale', 'minium-pale'] as const) {
         expect(contrast(token(fg), token(bg)), `${fg} sur ${bg}`).toBeGreaterThanOrEqual(4.5);
       }
     }
   });
 
-  it('l’encre des boutons tient 4,5:1 sur tout le dégradé de laiton (une seule couleur d’action)', () => {
-    for (const stop of ['brass-light', 'brass', 'brass-deep'] as const) {
-      expect(contrast(token('btn-ink'), token(stop)), `encre sur ${stop}`).toBeGreaterThanOrEqual(4.5);
+  it('l’encre bleu nuit tient 4,5:1 sur toute la plaque de cuivre (une seule couleur d’action)', () => {
+    for (const stop of ['cuivre-clair', 'cuivre', 'acier', 'trait', 'eau'] as const) {
+      expect(contrast(token('nuit'), token(stop)), `encre sur ${stop}`).toBeGreaterThanOrEqual(4.5);
     }
   });
 
-  it('boutons sarcelle et rouge : texte clair lisible dès l’arrêt le plus clair', () => {
-    expect(contrast(hex('#e9fffb'), token('teal-top'))).toBeGreaterThanOrEqual(4.5);
-    expect(contrast(hex('#ffffff'), token('danger-top'))).toBeGreaterThanOrEqual(4.5);
+  it('plaque rouge minium : texte blanc lisible', () => {
+    expect(contrast(hex('#ffffff'), token('minium'))).toBeGreaterThanOrEqual(4.5);
   });
 
-  it('fond sombre teinté plutôt que noir pur, texte crème plutôt que blanc pur', () => {
-    expect(css).not.toMatch(/--panel-solid:\s*#000(000)?\b/i);
-    expect(css).not.toMatch(/--cream:\s*#fff(fff)?\b/i);
+  it('la palette de la planche est bien celle du plan : cyanotype, trait, cuivre, nuit', () => {
+    expect([token('bleu'), token('trait'), token('cuivre'), token('nuit')]).toEqual([hex('#0B4F8A'), hex('#F2F6FA'), hex('#C77B3A'), hex('#0A2238')]);
   });
 
   it('plus de texte estompé par l’opacité sur les cartes verrouillées ou trop chères', () => {
@@ -71,7 +69,7 @@ describe('palette : daltonisme', () => {
 
   it('étoile gagnée (pleine, or) et étoile à gagner (creuse) : forme et couleur', () => {
     expect(css).toMatch(/\.ico:not\(\.on\) path[^{]*\{[^}]*fill:\s*transparent/);
-    for (const d of CVD) expect(deltaE(simulate(hex('#ffd04d'), d), simulate(token('panel-solid'), d)), d).toBeGreaterThanOrEqual(10);
+    for (const d of CVD) expect(deltaE(simulate(token('cuivre-pale'), d), simulate(token('bleu'), d)), d).toBeGreaterThanOrEqual(10);
   });
 
   it('choix actif : une coche en plus de la couleur', () => {
