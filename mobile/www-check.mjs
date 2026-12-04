@@ -10,7 +10,10 @@ export function htmlRefs(html) {
 /** url(...) et @import d'une feuille de style. @param {string} css @returns {string[]} */
 export function cssRefs(css) {
   const noComments = css.replace(/\/\*[\s\S]*?\*\//g, '');
-  return [...noComments.matchAll(/url\(\s*['"]?([^'")]+)['"]?\s*\)|@import\s+['"]([^'"]+)['"]/g)].map(m => m[1] || m[2]);
+  // Une adresse entre guillemets va jusqu'au guillemet fermant du même type : ce qu'elle contient
+  // (apostrophes, url(#filtre) d'un SVG embarqué) fait partie de l'adresse, pas d'une autre référence.
+  return [...noComments.matchAll(/url\(\s*(?:"([^"]*)"|'([^']*)'|([^'")\s]+))\s*\)|@import\s+(?:"([^"]+)"|'([^']+)')/g)]
+    .map(m => m[1] ?? m[2] ?? m[3] ?? m[4] ?? m[5]);
 }
 /** Imports statiques et dynamiques à chemin fixe d'un module JavaScript. @param {string} js @returns {string[]} */
 export function jsRefs(js) {
