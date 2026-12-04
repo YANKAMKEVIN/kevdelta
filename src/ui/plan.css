@@ -1,0 +1,75 @@
+/* La matière du jeu : un tirage cyanotype. Grain du papier, grille du dessinateur, hachures,
+   lignes de cote, volant de vanne. Dessiné en SVG embarqué : aucune image, aucun appel réseau. */
+:root {
+  --grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .95 0 0 0 0 .97 0 0 0 0 1 0 0 0 .16 0'/%3E%3C/filter%3E%3Crect width='220' height='220' filter='url(%23n)'/%3E%3C/svg%3E");
+  --grille: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120' fill='none' stroke='%23F2F6FA'%3E%3Cpath d='M24 0v120M48 0v120M72 0v120M96 0v120M0 24h120M0 48h120M0 72h120M0 96h120' stroke-opacity='.07'/%3E%3Cpath d='M0 .5h120M.5 0v120' stroke-opacity='.17'/%3E%3C/svg%3E");
+  --hachures: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='8' height='8'%3E%3Cpath d='M-2 10 10-2M-2 2 2-2M6 10l4-4' stroke='%230A2238' stroke-opacity='.25' stroke-width='1.2'/%3E%3C/svg%3E");
+  --hachures-claires: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='8' height='8'%3E%3Cpath d='M-2 10 10-2M-2 2 2-2M6 10l4-4' stroke='%23F2F6FA' stroke-opacity='.16' stroke-width='1'/%3E%3C/svg%3E");
+}
+
+/* Ligne de cote : |◄──── libellé ────►| */
+.cote { display: flex; align-items: center; gap: 8px; font: 700 12px/1.2 var(--body); letter-spacing: 0.14em; text-transform: uppercase; color: var(--trait); white-space: nowrap; }
+.cote i { position: relative; flex: 1; min-width: 14px; height: 1px; background: var(--trait); }
+.cote i::before { content: ''; position: absolute; top: -4px; border: 4.5px solid transparent; }
+.cote i::after { content: ''; position: absolute; top: -6px; width: 1.5px; height: 13px; background: var(--trait); }
+.cote i:first-child::before { left: 0; border-left-width: 0; border-right: 9px solid var(--trait); }
+.cote i:first-child::after { left: -1px; }
+.cote i:last-child::before { right: 0; border-right-width: 0; border-left: 9px solid var(--trait); }
+.cote i:last-child::after { right: -1px; }
+
+/* Repère de nomenclature : la lettre dans sa case. */
+.rep { display: grid; place-items: center; align-self: stretch; width: 30px; flex: none; border-right: 1px solid var(--regle); font: 800 13px/1 var(--body); color: var(--cuivre-pale); }
+
+/* Le volant de vanne : le mouvement signature. Au repos il s'ouvre et se referme lentement ;
+   quand on lance la vague, il fait un demi-tour franc. Transform seulement. */
+.volant { display: inline-flex; flex: none; width: 42px; height: 42px; color: var(--nuit); animation: vanne 7s ease-in-out infinite alternate; }
+.volant svg { width: 100%; height: 100%; display: block; }
+.volant.fixe { animation: none; }
+.volant.tourne svg { animation: demi-tour 0.5s cubic-bezier(0.2, 0.8, 0.3, 1); }
+@keyframes vanne { from { transform: rotate(-50deg); } to { transform: rotate(130deg); } }
+@keyframes demi-tour { from { transform: rotate(-180deg); } to { transform: none; } }
+
+/* Écran titre : la planche n° 01. Titre en haut à gauche, détail coté à droite,
+   la peinture collée dans son cadre de vue, la plaque de vanne sous le pouce, la nomenclature en bas. */
+.title-screen { display: block; overflow: hidden; background: var(--grille), var(--grain), var(--bleu); }
+.plan-tete { position: relative; padding-right: 100px; min-height: 124px; }
+.plan-sur { font: 700 12px/1.2 var(--body); letter-spacing: 0.13em; text-transform: uppercase; color: var(--cuivre-pale); }
+.logo-word { font: 900 clamp(52px, 15.6vw, 74px) / 0.9 var(--title); letter-spacing: 0.01em; color: var(--trait); margin: 6px 0 9px -2px; }
+.plan-detail { position: absolute; right: -2px; top: -2px; width: 94px; height: 120px; }
+.plan-detail svg { width: 100%; height: 100%; display: block; }
+.plan-vue {
+  position: absolute;
+  left: 16px;
+  right: 16px;
+  top: calc(var(--safe-top) + 148px);
+  bottom: calc(24.5% + 30px + 20px);
+  background: var(--hachures-claires), var(--nuit);
+  border: 1.5px solid var(--trait);
+  box-shadow: 0 0 0 4px var(--bleu), 0 0 0 5px var(--regle);
+}
+.plan-vue.has-art { background: var(--art) center 24% / cover no-repeat; }
+.vue-dessin { position: absolute; inset: 14px 14px 34px; display: block; }
+.vue-dessin svg { width: 100%; height: 100%; display: block; }
+.vue-tag { position: absolute; left: -1.5px; bottom: -1.5px; background: var(--trait); color: var(--nuit); font: 700 15px/1 var(--title); letter-spacing: 0.06em; text-transform: uppercase; padding: 6px 12px 5px 10px; clip-path: polygon(0 0, calc(100% - 9px) 0, 100% 9px, 100% 100%, 0 100%); }
+.vue-ech { position: absolute; right: 8px; top: 8px; background: var(--bleu); color: var(--trait); font: 700 12px/1 var(--body); letter-spacing: 0.1em; padding: 5px 7px; border: 1px solid var(--trait); }
+/* Un seul gros bouton, centré entre 72 et 79 % de la hauteur : sous le pouce. */
+.title-main { position: absolute; left: 16px; right: 16px; top: 75.5%; transform: translateY(-50%); display: flex; justify-content: center; }
+.main-btn { width: min(340px, 100%); min-height: 62px; justify-content: flex-start; gap: 12px; padding: 8px 18px 6px 12px; }
+.main-btn .volant { width: 44px; height: 44px; }
+.main-text { display: flex; flex-direction: column; align-items: flex-start; gap: 4px; text-align: left; min-width: 0; }
+.main-text b { font-size: 25px; font-weight: 900; white-space: nowrap; }
+.main-text small { font: 700 13px/1.1 var(--body); letter-spacing: 0; text-transform: none; }
+/* Le reste de l'accueil : la nomenclature de la planche, tout en bas. */
+.title-dock { position: absolute; left: 16px; right: 16px; bottom: calc(10px + var(--safe-bottom)); display: flex; flex-direction: column; align-items: center; gap: 7px; }
+.title-dock .cote { width: min(340px, 100%); color: var(--trait-doux); margin-bottom: 2px; }
+.dock-row { display: grid; grid-template-columns: 1fr 1fr; width: min(340px, 100%); border-top: 1.5px solid var(--trait); border-left: 1px solid var(--regle); }
+.btn.dock-btn { justify-content: flex-start; gap: 8px; padding: 0 8px 0 0; min-height: 48px; font-size: 18px; background: transparent; border: 0; border-right: 1px solid var(--regle); border-bottom: 1px solid var(--regle); }
+.dock-btn .ico { width: 19px; height: 19px; }
+.version { font-size: 12px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--trait-doux); }
+@media (max-height: 480px) {
+  .version, .plan-detail, .title-dock .cote { display: none; }
+  .title-main { top: 72%; }
+  .dock-row { grid-template-columns: repeat(4, 1fr); width: min(620px, 100%); }
+  .plan-tete { padding-right: 52%; min-height: 0; }
+  .plan-vue { left: 50%; top: calc(var(--safe-top) + 14px); bottom: calc(28% + 30px + 14px); }
+}
