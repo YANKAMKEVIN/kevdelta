@@ -8,7 +8,7 @@ export interface CoachRect {
   h: number;
 }
 
-const HAND = `<svg viewBox="0 0 64 80" fill="none" stroke-linejoin="round" stroke-linecap="round"><path d="M22 34V11a6 6 0 0 1 12 0v19l12.5 3.2a8 8 0 0 1 5.9 9.1L50 58a14 14 0 0 1-13.8 11.5H31a14 14 0 0 1-11.6-6.2L8.3 46.8a5.3 5.3 0 0 1 8.2-6.7z" fill="#f4ead3" stroke="#2b1a06" stroke-width="3.5"/><path d="M34 30v9M42 32.5v7" stroke="#8a5a1c" stroke-width="2.5"/></svg>`;
+const HAND = `<svg viewBox="0 0 64 80" fill="none" stroke-linejoin="round" stroke-linecap="round"><path d="M22 34V11a6 6 0 0 1 12 0v19l12.5 3.2a8 8 0 0 1 5.9 9.1L50 58a14 14 0 0 1-13.8 11.5H31a14 14 0 0 1-11.6-6.2L8.3 46.8a5.3 5.3 0 0 1 8.2-6.7z" fill="#f2f6fa" stroke="#0a2238" stroke-width="3.5"/><path d="M34 30v9M42 32.5v7" stroke="#0b4f8a" stroke-width="2.5"/></svg>`;
 
 /**
  * Main fantôme du premier geste : la cible est éclairée, le reste est assombri.

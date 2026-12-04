@@ -6,6 +6,7 @@ import { FLUSH_COOLDOWN } from '../sim/state';
 import { Coach, type CoachRect } from './coach';
 import { button, clear, h, svg } from './dom';
 import { ICONS } from './icons';
+import { volant } from './plan';
 
 export interface HudHandlers {
   wave(): void;
@@ -46,6 +47,8 @@ export class Hud {
   private waveBtn: HTMLButtonElement;
   private flushBtn: HTMLButtonElement;
   private flushRing = h('span', { class: 'cd' });
+  private wheel = volant();
+  private waveLabel = h('span', { class: 'wave-text' }, 'Lancer la vague');
   private tray: HTMLElement | null = null;
   private trayKey = '';
   private hintEl: HTMLElement | null = null;
@@ -61,8 +64,8 @@ export class Hud {
     this.goldBox = h('div', { class: 'hud-stat', 'data-testid': 'gold' }, svg(ICONS.coin), this.gold);
     this.speedBtn = button('×1', () => on.speed(), 'btn icon ghost speed-btn', { 'aria-label': 'Vitesse', 'data-testid': 'speed' });
     const pause = button(svg(ICONS.pause), () => on.pause(), 'btn icon ghost', { 'aria-label': 'Pause', 'data-testid': 'pause' });
-    this.waveBtn = button('Lancer la vague', () => on.wave(), 'btn wave-btn', { 'data-testid': 'wave' });
-    this.flushBtn = button([svg(ICONS.flush), this.flushRing], () => on.flush(), 'btn teal flush-btn', { 'aria-label': 'Lâcher des eaux', 'data-testid': 'flush' });
+    this.waveBtn = button([this.wheel, this.waveLabel], () => this.turnWheel(), 'btn wave-btn', { 'data-testid': 'wave' });
+    this.flushBtn = button([this.flushRing, svg(ICONS.flush)], () => on.flush(), 'btn flush-btn', { 'aria-label': 'Lâcher des eaux', 'data-testid': 'flush' });
     this.root = h(
       'div',
       { class: 'hud' },
@@ -137,20 +140,28 @@ export class Hud {
     } else label = 'Vague en cours';
     const btnKey = `${label}|${small}|${info.canWave}`;
     if (btnKey !== this.last.btn) {
-      clear(this.waveBtn);
-      this.waveBtn.append(label);
-      if (small) this.waveBtn.append(h('small', {}, small));
+      clear(this.waveLabel);
+      this.waveLabel.append(label);
+      if (small) this.waveLabel.append(h('small', {}, small));
       this.waveBtn.disabled = !info.canWave;
       this.last.btn = btnKey;
     }
     const total2 = FLUSH_COOLDOWN * s.mods.flushCooldown;
     const f = s.flushCd <= 0 ? 1 : 1 - s.flushCd / total2;
-    const fq = Math.round(f * 40);
+    // La phase entre dans la clé : sans elle, le bouton restait consigné après la préparation.
+    const fq = Math.round(f * 40) + (s.phase === 'prep' ? 100 : 0);
     if (fq !== this.last.flush) {
-      this.flushRing.style.background = f >= 1 ? 'none' : `conic-gradient(rgba(6,18,22,0.75) ${(1 - f) * 360}deg, transparent 0)`;
+      // L'échelle d'eau se remplit pendant la recharge.
+      this.flushRing.style.transform = `scaleY(${f.toFixed(3)})`;
       this.flushBtn.disabled = f < 1 || s.phase === 'prep';
       this.last.flush = fq;
     }
+  }
+
+  /** Le volant fait un demi-tour, puis la vague part. */
+  private turnWheel(): void {
+    this.flashClass(this.wheel, 'tourne');
+    this.on.wave();
   }
 
   private flashClass(el: HTMLElement, cls: string): void {

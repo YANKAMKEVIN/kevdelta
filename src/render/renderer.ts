@@ -196,8 +196,8 @@ export class Renderer {
     g.setTransform(L.dpr, 0, 0, L.dpr, 0, 0);
     const d = w ? DISTRICTS[w.level.district] : DISTRICTS.faubourgs;
     const bg = g.createLinearGradient(0, 0, 0, L.height);
-    bg.addColorStop(0, d.id === 'docks' ? '#0d1520' : '#18333a');
-    bg.addColorStop(1, d.id === 'docks' ? '#05090f' : '#0c1c22');
+    bg.addColorStop(0, d.id === 'docks' ? '#081a2c' : '#0a2238');
+    bg.addColorStop(1, d.id === 'docks' ? '#040e1a' : '#071a2c');
     g.fillStyle = bg;
     g.fillRect(0, 0, L.width, L.height);
     if (!w || !this.ground || !this.water) return;
@@ -217,8 +217,8 @@ export class Renderer {
     const mw = w.board.w * v.ts;
     const mh = w.board.h * v.ts;
     // Cadre du plateau.
-    g.fillStyle = 'rgba(0,0,0,0.35)';
-    g.fillRect(v.ox - 4, v.oy - 4, mw + 8, mh + 8);
+    g.fillStyle = 'rgba(242,246,250,0.9)';
+    g.fillRect(v.ox - 2, v.oy - 2, mw + 4, mh + 4);
     g.drawImage(this.water, v.ox, v.oy, mw, mh);
     const key = w.state.gates.join('');
     if (key !== this.flowKey) {
@@ -358,21 +358,21 @@ export class Renderer {
       const bw = this.layout.width;
       const bandH = v.ts * 1.9 * Math.max(0.2, bs);
       const band = g.createLinearGradient(0, cy - bandH / 2, 0, cy + bandH / 2);
-      band.addColorStop(0, 'rgba(8,14,18,0)');
-      band.addColorStop(0.25, 'rgba(8,14,18,0.62)');
-      band.addColorStop(0.75, 'rgba(8,14,18,0.62)');
-      band.addColorStop(1, 'rgba(8,14,18,0)');
+      band.addColorStop(0, 'rgba(10,34,56,0)');
+      band.addColorStop(0.25, 'rgba(10,34,56,0.72)');
+      band.addColorStop(0.75, 'rgba(10,34,56,0.72)');
+      band.addColorStop(1, 'rgba(10,34,56,0)');
       g.fillStyle = band;
       g.fillRect(0, cy - bandH / 2 + v.ts * 0.2, bw, bandH);
       g.save();
       g.translate(cx, cy);
       g.scale(bs, bs);
       g.translate(-cx, -cy);
-      g.font = `400 ${Math.round(v.ts * 0.95)}px Marcellus, Georgia, serif`;
+      g.font = `900 ${Math.round(v.ts * 1.05)}px 'Big Shoulders Stencil', Impact, sans-serif`;
       g.lineWidth = 5;
-      g.strokeStyle = 'rgba(20,12,4,0.75)';
+      g.strokeStyle = 'rgba(10,34,56,0.85)';
       g.strokeText(b.text, cx, cy);
-      g.fillStyle = '#ffe2a0';
+      g.fillStyle = '#f2f6fa';
       g.fillText(b.text, cx, cy);
       g.font = `700 ${Math.round(v.ts * 0.38)}px Figtree, system-ui, sans-serif`;
       g.lineWidth = 3;
