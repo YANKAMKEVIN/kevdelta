@@ -1,0 +1,16 @@
+/* Big Shoulders Stencil (The Big Shoulders Project Authors, SIL OFL 1.1, voir OFL.txt).
+   Sous-ensemble latin embarqué : aucun appel réseau à l'exécution. */
+@font-face {
+  font-family: 'Big Shoulders Stencil';
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: url('./big-shoulders-stencil-latin-700-normal.woff2') format('woff2');
+}
+@font-face {
+  font-family: 'Big Shoulders Stencil';
+  font-style: normal;
+  font-weight: 900;
+  font-display: swap;
+  src: url('./big-shoulders-stencil-latin-900-normal.woff2') format('woff2');
+}

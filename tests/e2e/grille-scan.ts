@@ -27,7 +27,7 @@ export function scan(): ScanResult {
     return (Math.max(la, lb) + 0.05) / (Math.min(la, lb) + 0.05);
   };
   // Fond de la page (les marges du plateau sont peintes dans la même teinte sombre).
-  const BASE: C = [11, 26, 31, 1];
+  const BASE: C = [10, 34, 56, 1];
   const backs = (el: Element): C[] => {
     const chain: Element[] = [];
     for (let e: Element | null = el; e && e !== document.documentElement; e = e.parentElement) chain.push(e);

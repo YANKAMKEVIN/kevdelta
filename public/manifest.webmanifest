@@ -4,7 +4,7 @@
   "start_url": "./",
   "display": "fullscreen",
   "orientation": "portrait",
-  "background_color": "#0b1a1f",
-  "theme_color": "#0f262c",
+  "background_color": "#0a2238",
+  "theme_color": "#0a2238",
   "icons": [{ "src": "favicon.svg", "sizes": "any", "type": "image/svg+xml" }]
 }

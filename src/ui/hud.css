@@ -1,36 +1,38 @@
+/* HUD en jeu : le cartouche du plan en haut (cases séparées par des filets),
+   la plaque de vanne et l'échelle d'eau en bas, la consigne en ligne de cote. */
 .hud-top {
   position: absolute;
   left: 0;
   right: 0;
   top: 0;
-  padding: calc(8px + var(--safe-top)) 10px 8px;
+  height: calc(56px + var(--safe-top));
+  padding: var(--safe-top) 0 0;
   display: flex;
-  align-items: center;
-  gap: 8px;
-  background: linear-gradient(180deg, rgba(6, 18, 22, 0.92), rgba(6, 18, 22, 0.55) 75%, rgba(6, 18, 22, 0));
+  align-items: stretch;
+  background: var(--grille), var(--grain), var(--bleu);
+  border-bottom: 1.5px solid var(--trait);
 }
+.hud-top::after { content: ''; position: absolute; left: 0; right: 0; bottom: -5px; height: 1px; background: var(--regle); }
 .hud-stat {
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  padding: 6px 11px 6px 8px;
-  border-radius: 999px;
-  background: rgba(0, 0, 0, 0.45);
-  border: 1px solid rgba(217, 164, 65, 0.45);
-  font-weight: 800;
-  font-size: 17px;
+  padding: 2px 11px 0 10px;
+  border-right: 1px solid var(--regle);
+  font: 900 24px/1 var(--title);
+  letter-spacing: 0.02em;
   font-variant-numeric: tabular-nums;
-  min-width: 64px;
+  min-width: 68px;
 }
-.hud-stat .ico { width: 22px; height: 22px; }
+.hud-stat .ico { width: 22px; height: 22px; margin-top: -2px; }
 .hud-stat.bump { animation: bump 0.3s ease; }
 .hud-stat.hurt { animation: hurt 0.4s ease; }
 @keyframes bump { 50% { transform: scale(1.12); } }
-@keyframes hurt { 30% { transform: translateX(-4px); color: var(--danger); } 60% { transform: translateX(4px); } }
-.hud-wave { flex: 1; text-align: center; font-family: var(--title); font-size: 17px; color: var(--brass-light); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.hud-wave small { display: block; font-family: var(--body); font-size: 11px; color: var(--cream-dim); letter-spacing: 0.04em; }
-.hud-top .btn.icon { width: 44px; min-height: 44px; }
-.speed-btn { font: 800 14px var(--body) !important; }
+@keyframes hurt { 30% { transform: translateX(-4px); } 60% { transform: translateX(4px); } }
+.hud-wave { flex: 1; min-width: 0; display: flex; flex-direction: column; justify-content: center; gap: 3px; padding: 2px 6px 0 10px; font: 900 20px/1 var(--title); letter-spacing: 0.03em; text-transform: uppercase; color: var(--trait); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.hud-wave small { display: block; font: 600 12px/1.1 var(--body); color: var(--trait-doux); letter-spacing: 0.02em; text-transform: none; overflow: hidden; text-overflow: ellipsis; }
+.hud-top .btn.icon { width: 50px; min-height: 0; border: 0; border-left: 1px solid var(--regle); }
+.speed-btn { font: 900 21px var(--title) !important; }
 
 .hud-bottom {
   position: absolute;
@@ -39,91 +41,100 @@
   bottom: 0;
   padding: 10px 12px calc(10px + var(--safe-bottom));
   display: flex;
-  align-items: center;
+  align-items: stretch;
   gap: 10px;
-  background: linear-gradient(0deg, rgba(6, 18, 22, 0.95), rgba(6, 18, 22, 0.6) 75%, rgba(6, 18, 22, 0));
+  background: var(--grille), var(--grain), var(--bleu);
+  border-top: 1.5px solid var(--trait);
 }
-.wave-btn { flex: 1; flex-direction: column; gap: 2px; min-height: 58px; }
-.wave-btn small { font-size: 12px; font-weight: 700; opacity: 0.8; }
-.flush-btn {
-  position: relative;
-  width: 62px;
-  height: 62px;
-  min-height: 62px;
-  border-radius: 50%;
-  padding: 0;
-  flex: none;
-  flex-direction: column;
-  gap: 0;
-  font-size: 10px;
-}
-.flush-btn .ico { width: 26px; height: 26px; }
-.flush-btn .cd { position: absolute; inset: -4px; border-radius: 50%; pointer-events: none; }
+.hud-bottom::before { content: ''; position: absolute; left: 0; right: 0; top: -6px; height: 1px; background: var(--regle); }
+/* Lancer la vague : on tourne le volant de la plaque. */
+.wave-btn { flex: 1; min-width: 0; min-height: 62px; justify-content: flex-start; gap: 11px; padding: 6px 14px 4px 11px; }
+.wave-btn .volant { animation: none; }
+.wave-btn.nudge .volant { animation: vanne 2.2s ease-in-out infinite alternate; }
+.wave-text { display: flex; flex-direction: column; align-items: flex-start; gap: 4px; min-width: 0; font-size: 22px; white-space: nowrap; }
+.wave-text small { font: 700 12px/1.1 var(--body); letter-spacing: 0; text-transform: none; }
+/* Lâcher des eaux : une échelle d'eau graduée qui se remplit pendant la recharge. */
+.flush-btn { width: 64px; min-height: 62px; padding: 0; flex: none; overflow: hidden; clip-path: none; background: var(--trait); border: 0; border-bottom: 4px solid var(--cuivre); color: var(--nuit); }
+.flush-btn::before { content: none; }
+.flush-btn::after { content: ''; position: absolute; inset: 0 auto 0 0; width: 9px; height: auto; border-radius: 0; background: repeating-linear-gradient(0deg, var(--nuit) 0 1.5px, transparent 1.5px 7px); opacity: 0.6; border-right: 1.5px solid var(--nuit); z-index: 1; }
+.flush-btn .ico { position: relative; z-index: 1; width: 28px; height: 28px; margin-left: 6px; }
+.flush-btn .cd { position: absolute; inset: 0 0 0 9px; background: var(--eau); transform-origin: 50% 100%; transform: scaleY(0); pointer-events: none; }
+.flush-btn:disabled { background: var(--trait); border-bottom-color: var(--acier); }
+.flush-btn:disabled .ico { opacity: 0.5; }
 
+/* Tiroir : une feuille de détail qui monte du bas, tours rangées dans un tableau. */
 .tray {
   position: absolute;
   left: 0;
   right: 0;
   bottom: 0;
-  padding: 12px 12px calc(12px + var(--safe-bottom));
-  background: linear-gradient(180deg, rgba(18, 48, 54, 0.98), rgba(8, 24, 28, 0.99));
-  border-top: 1.5px solid var(--brass);
-  border-radius: 22px 22px 0 0;
-  box-shadow: 0 -12px 30px rgba(0, 0, 0, 0.5);
+  padding: 16px 12px calc(12px + var(--safe-bottom));
+  background: var(--grille), var(--grain), var(--bleu);
+  border-top: 1.5px solid var(--trait);
+  box-shadow: 0 -10px 26px rgba(4, 14, 26, 0.5);
   animation: slide-up 0.2s ease both;
   z-index: 5;
 }
+.tray::before { content: ''; position: absolute; left: 0; right: 0; top: 4px; height: 1px; background: var(--regle); }
 @keyframes slide-up { from { transform: translateY(100%); } to { transform: none; } }
-.tray-head { display: flex; align-items: flex-start; gap: 10px; margin-bottom: 10px; min-height: 40px; }
-.tray-head .grow p { font-size: 13px; color: var(--cream-dim); margin-top: 2px; }
-.tray-head h3 { font-size: 18px; }
-.tower-cards { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; }
+.tray-head { display: flex; align-items: flex-start; gap: 10px; margin-bottom: 10px; min-height: 48px; }
+.tray-head .grow p { font-size: 13px; color: var(--trait-doux); margin-top: 4px; }
+.tray-head h3 { font-size: 22px; font-weight: 900; }
+.tower-cards { display: grid; grid-template-columns: repeat(5, 1fr); border: 1px solid var(--regle); }
 .tower-card {
   font: inherit;
-  color: var(--cream);
-  padding: 6px 2px 7px;
-  border-radius: 14px;
-  border: 1.5px solid rgba(217, 164, 65, 0.35);
-  background: rgba(255, 255, 255, 0.05);
+  color: var(--trait);
+  padding: 6px 2px 6px;
+  border-radius: 0;
+  border: 0;
+  border-right: 1px solid var(--regle);
+  background: transparent;
   display: flex;
   flex-direction: column;
   align-items: center;
   gap: 2px;
   cursor: pointer;
 }
+.tower-card:last-child { border-right: 0; }
 .tower-card canvas { width: 46px; height: 46px; }
-.tower-card .nm { font-size: 11px; font-weight: 700; }
-.tower-card .cost { font-size: 13px; font-weight: 800; color: #ffd36b; display: inline-flex; align-items: center; gap: 2px; }
+.tower-card .nm { font-size: 12px; font-weight: 700; }
+.tower-card .cost { font: 900 18px/1 var(--title); color: var(--trait); display: inline-flex; align-items: center; gap: 3px; }
 .tower-card .cost .ico { width: 13px; height: 13px; }
-.tower-card.on { border-color: var(--brass-light); background: rgba(217, 164, 65, 0.22); box-shadow: 0 0 16px rgba(246, 210, 127, 0.3); }
+.tower-card.on { background: var(--voile); box-shadow: inset 0 0 0 2px var(--cuivre-clair); }
 /* Trop chère : icône éteinte et prix barré, lisibles sans la couleur. */
 .tower-card.poor canvas { filter: grayscale(1) brightness(0.55); }
-.tower-card.poor .nm { color: var(--cream-dim); }
-.tower-card.poor .cost { color: #ff9c8a; text-decoration: line-through; }
+.tower-card.poor .nm { color: var(--trait-doux); }
+.tower-card.poor .cost { color: var(--trait-doux); text-decoration: line-through; }
 .tray-actions { display: flex; gap: 8px; margin-top: 10px; }
-.tray-actions .btn { flex: 1; padding: 10px 8px; min-height: 48px; font-size: 14px; flex-direction: column; gap: 1px; }
-.tray-actions .btn small { font-size: 12px; font-weight: 800; }
-.stat-line { display: flex; gap: 12px; font-size: 13px; color: var(--cream-dim); margin-top: 3px; flex-wrap: wrap; }
-.stat-line b { color: var(--cream); }
+.tray-actions .btn { flex: 1; padding: 9px 6px 6px; min-height: 52px; font-size: 18px; flex-direction: column; gap: 3px; }
+.tray-actions .btn.ghost { padding-left: 4px; }
+.tray-actions .btn small { font: 800 12px/1 var(--body); letter-spacing: 0; text-transform: none; }
+.stat-line { display: flex; gap: 12px; font-size: 13px; color: var(--trait-doux); margin-top: 4px; flex-wrap: wrap; }
+.stat-line b { color: var(--trait); }
 .tower-icon-big { width: 52px; height: 52px; flex: none; }
+/* Consigne : une ligne de cote, |◄ texte ►|, pas une bulle. */
 .hint {
   position: absolute;
-  left: 16px;
-  right: 16px;
+  left: 14px;
+  right: 14px;
   margin: 0 auto;
   z-index: 7;
-  bottom: calc(92px + var(--safe-bottom));
-  background: rgba(8, 24, 28, 0.92);
-  border: 1px solid rgba(217, 164, 65, 0.6);
-  padding: 9px 14px;
-  border-radius: 14px;
+  bottom: calc(100px + var(--safe-bottom));
+  background: var(--bleu);
+  border: solid var(--trait);
+  border-width: 1px 1.5px;
+  padding: 8px 24px;
   font-size: 14px;
   font-weight: 600;
+  line-height: 1.3;
   width: fit-content;
   text-align: center;
   pointer-events: none;
   animation: fade-in 0.3s ease both;
 }
+.hint::before, .hint::after { content: ''; position: absolute; top: 50%; margin-top: -5px; border: 5px solid transparent; }
+.hint::before { left: 3px; border-left-width: 0; border-right: 10px solid var(--trait); }
+.hint::after { right: 3px; border-right-width: 0; border-left: 10px solid var(--trait); }
 
 /* La consigne passe au-dessus du tiroir quand il est ouvert. */
 .hud.has-tray .hint { bottom: calc(var(--tray-h, 200px) + 10px); }
@@ -131,35 +142,28 @@
 /* Premier geste guidé : cible éclairée, reste assombri, main fantôme. Rien ne prend les touchers. */
 .coach { position: absolute; inset: 0; z-index: 6; overflow: hidden; pointer-events: none; }
 .coach[hidden] { display: none; }
-.coach-spot { position: absolute; border-radius: 12px; border: 2px solid var(--brass-light); box-shadow: 0 0 0 200vmax rgba(4, 12, 15, 0.5); }
-.coach-spot::after { content: ''; position: absolute; inset: -7px; border-radius: 17px; border: 2px solid var(--brass-light); animation: coach-ring 1.4s ease-out infinite; }
-.coach-hand { position: absolute; width: 54px; height: 68px; margin: -2px 0 0 -24px; filter: drop-shadow(0 4px 6px rgba(0, 0, 0, 0.55)); animation: coach-tap 1.4s ease-in-out infinite; }
+.coach-spot { position: absolute; border: 2px solid var(--trait); box-shadow: 0 0 0 200vmax rgba(4, 12, 15, 0.5); }
+.coach-spot::after { content: ''; position: absolute; inset: -7px; border: 1.5px dashed var(--trait); animation: coach-ring 1.4s ease-out infinite; }
+.coach-hand { position: absolute; width: 54px; height: 68px; margin: -2px 0 0 -24px; animation: coach-tap 1.4s ease-in-out infinite; }
 .coach-hand svg { width: 100%; height: 100%; display: block; }
 /* Retournée : le bout de l'index (en bas après rotation) reste sur le point visé. */
 .coach-hand.flip { margin: -66px 0 0 -30px; animation-name: coach-tap-flip; }
 @keyframes coach-tap-flip { 0%, 100% { transform: translate(-8px, -16px) rotate(180deg); } 45%, 62% { transform: rotate(180deg) scale(0.94); } }
 @keyframes coach-ring { from { transform: scale(0.92); opacity: 0.9; } to { transform: scale(1.22); opacity: 0; } }
 @keyframes coach-tap { 0%, 100% { transform: translate(12px, 16px); } 45%, 62% { transform: translate(0, 0) scale(0.94); } }
-/* Après le premier geste : « Lancer la vague » respire jusqu'à ce qu'on le touche. */
-.wave-btn.nudge { animation: nudge 1.2s ease-in-out infinite; }
-/* Halo et éclat seulement : le bouton ne bouge pas sous le doigt. */
-@keyframes nudge { 50% { filter: brightness(1.14); box-shadow: 0 3px 0 #5a3810, 0 0 0 5px rgba(246, 210, 127, 0.4), 0 6px 14px rgba(0, 0, 0, 0.35); } }
 
-/* Téléphones étroits : la barre du haut se resserre pour garder « Vague n / N » lisible. */
+/* Téléphones étroits : le cartouche se resserre pour garder « Vague n / N » lisible. */
 @media (max-width: 380px) {
-  .hud-top { gap: 6px; padding-left: 8px; padding-right: 8px; }
-  .hud-stat { min-width: 0; padding: 6px 9px 6px 7px; font-size: 16px; }
+  .hud-stat { min-width: 0; padding: 2px 7px 0 7px; font-size: 22px; gap: 4px; }
   .hud-stat .ico { width: 20px; height: 20px; }
-  .hud-wave { font-size: 15px; }
+  .hud-wave { font-size: 18px; padding-left: 8px; }
+  .hud-top .btn.icon { width: 48px; }
+  .wave-text { font-size: 20px; }
 }
 
-/* Les pièces touchent le compteur : rebond franc et lueur dorée. */
+/* Les pièces touchent le compteur : rebond franc (transform seulement). */
 .hud-stat.coin-hit { animation: coin-hit 0.32s cubic-bezier(0.3, 1.6, 0.5, 1); }
-@keyframes coin-hit {
-  0% { transform: scale(1); }
-  40% { transform: scale(1.22); box-shadow: 0 0 0 3px rgba(255, 211, 77, 0.55), 0 0 18px rgba(255, 211, 77, 0.6); }
-  100% { transform: scale(1); }
-}
+@keyframes coin-hit { 0% { transform: scale(1); } 40% { transform: scale(1.22); } 100% { transform: scale(1); } }
 @media (prefers-reduced-motion: reduce) {
   .hud-stat.coin-hit, .hud-stat.bump { animation: none; }
 }
