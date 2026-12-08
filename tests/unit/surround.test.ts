@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { parseBoard } from '../../src/core/grid';
 import { MAPS } from '../../src/data/maps';
-import { canalExits, distToBoard, MAX_DIM, MIN_DIM, sideCanalCols, surroundPlan } from '../../src/render/surround';
+import { canalExits, dimAt, distToBoard, MAX_DIM, MIN_DIM, sideCanalCols, surroundPlan, veilGrid } from '../../src/render/surround';
 
 const board = parseBoard(MAPS.joncs ?? []);
 
@@ -54,5 +54,19 @@ describe('abords de la carte', () => {
 
   it('écran exactement à la taille du plateau : rien à peindre autour', () => {
     expect(surroundPlan(board, { ts: 40, ox: 0, oy: 0, width: board.w * 40, height: board.h * 40 })).toHaveLength(0);
+  });
+});
+
+describe('voile des abords', () => {
+  it('une valeur par case visible, croissante en s’éloignant, bornée', () => {
+    const ts = 40;
+    const f = { ts, ox: 460, oy: 80, width: 1280, height: 720 };
+    const v = veilGrid(board, f);
+    expect(v.alpha).toHaveLength(v.cols * v.rows);
+    expect(v.cols * ts).toBeGreaterThanOrEqual(f.width);
+    expect(Math.min(...v.alpha)).toBe(MIN_DIM);
+    expect(Math.max(...v.alpha)).toBeLessThanOrEqual(MAX_DIM);
+    expect(dimAt(5)).toBeGreaterThan(dimAt(1));
+    expect(dimAt(99)).toBe(MAX_DIM);
   });
 });

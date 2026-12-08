@@ -32,8 +32,7 @@ export interface Frame {
 export const MIN_DIM = 0.28;
 export const MAX_DIM = 0.82;
 const DIM_STEP = 0.11;
-/** Largeur du fondu vers la pénombre, en cases. */
-export const FADE_CELLS = 3;
+
 
 /** Distance (en cases, de Tchebychev) entre une case et le plateau. */
 export function distToBoard(board: Board, col: number, row: number): number {
@@ -81,7 +80,7 @@ export function surroundPlan(board: Board, f: Frame): SurroundCell[] {
     for (let col = c0; col < c1; col++) {
       const d = distToBoard(board, col, row);
       if (d === 0) continue;
-      const dim = Math.min(MAX_DIM, MIN_DIM + (d - 1) * DIM_STEP);
+      const dim = dimAt(d);
       let kind: SurroundKind;
       if (isCanal(board, exits, col, row)) kind = 'canal';
       else if (isCanal(board, exits, col - 1, row) || isCanal(board, exits, col + 1, row) || isCanal(board, exits, col, row - 1) || isCanal(board, exits, col, row + 1)) kind = 'pave';
@@ -90,6 +89,29 @@ export function surroundPlan(board: Board, f: Frame): SurroundCell[] {
     }
   }
   return out;
+}
+
+/** Voile en grille (une valeur par case visible, plateau compris), lu en lignes. */
+export function veilGrid(board: Board, f: Frame): { c0: number; r0: number; cols: number; rows: number; alpha: number[] } {
+  const c0 = Math.floor(-f.ox / f.ts);
+  const r0 = Math.floor(-f.oy / f.ts);
+  const cols = Math.max(1, Math.ceil((f.width - f.ox) / f.ts) - c0);
+  const rows = Math.max(1, Math.ceil((f.height - f.oy) / f.ts) - r0);
+  const alpha: number[] = [];
+  for (let r = 0; r < rows; r++) {
+    for (let c = 0; c < cols; c++) alpha.push(dimAt(distToBoard(board, c0 + c, r0 + r)));
+  }
+  return { c0, r0, cols, rows, alpha };
+}
+
+/** Voile d'une case selon sa distance au plateau (le plateau, dessiné par-dessus, prend le voile minimal). */
+export function dimAt(d: number): number {
+  return Math.min(MAX_DIM, MIN_DIM + Math.max(0, d - 1) * DIM_STEP);
+}
+
+function hexRgb(hex: string): [number, number, number] {
+  const n = parseInt(hex.slice(1), 16);
+  return [(n >> 16) & 255, (n >> 8) & 255, n & 255];
 }
 
 export function seedOf(col: number, row: number): number {
@@ -135,31 +157,28 @@ export function renderSurround(board: Board, d: DistrictDef, f: Frame, dpr: numb
     }
   }
   for (const cell of cells) if (cell.kind === 'built') drawFiller(g, X(cell.col), Y(cell.row), ts, seedOf(cell.col, cell.row), d);
-  // Pénombre : plus on s'éloigne du plateau, plus la ville s'efface (fondu continu, sans marches).
-  const night = d.id === 'docks' ? '#040e1a' : '#071a2c';
+  // Pénombre : plus on s'éloigne du plateau, plus la ville s'efface. Une toile d'un pixel par case,
+  // agrandie avec lissage, donne un fondu continu sans flou coûteux (sûr sur les GPU logiciels).
+  const night = hexRgb(d.id === 'docks' ? '#040e1a' : '#071a2c');
+  const grid = veilGrid(board, f);
+  const small = makeCanvas(grid.cols, grid.rows);
+  const img = small.g.createImageData(grid.cols, grid.rows);
+  grid.alpha.forEach((a, k) => {
+    img.data[k * 4] = night[0];
+    img.data[k * 4 + 1] = night[1];
+    img.data[k * 4 + 2] = night[2];
+    img.data[k * 4 + 3] = Math.round(a * 255);
+  });
+  small.g.putImageData(img, 0, 0);
+  g.imageSmoothingEnabled = true;
+  g.drawImage(small.c, X(grid.c0), Y(grid.r0), grid.cols * ts, grid.rows * ts);
+  // Ombre portée du plateau sur les abords : quelques liserés dégradés, sans flou.
   const mw = board.w * ts;
   const mh = board.h * ts;
-  const veil = makeCanvas(f.width * dpr, f.height * dpr);
-  veil.g.scale(dpr, dpr);
-  veil.g.fillStyle = rgba(night, MAX_DIM);
-  veil.g.fillRect(0, 0, f.width, f.height);
-  veil.g.globalCompositeOperation = 'destination-out';
-  // L'ombre floue d'un rectangle hors champ, décalée sur le plateau, creuse le voile en douceur.
-  const far = f.width + f.height + 1000;
-  veil.g.shadowColor = `rgba(0,0,0,${(1 - MIN_DIM / MAX_DIM).toFixed(3)})`;
-  veil.g.shadowBlur = ts * FADE_CELLS * dpr;
-  veil.g.shadowOffsetX = far * dpr;
-  veil.g.fillStyle = '#000';
-  veil.g.fillRect(f.ox - ts * 0.6 - far, f.oy - ts * 0.6, mw + ts * 1.2, mh + ts * 1.2);
-  g.setTransform(1, 0, 0, 1, 0, 0);
-  g.drawImage(veil.c, 0, 0);
-  g.setTransform(dpr, 0, 0, dpr, 0, 0);
-  // Ombre portée du plateau sur les abords.
-  g.save();
-  g.shadowColor = 'rgba(0,0,0,0.55)';
-  g.shadowBlur = ts * 0.6;
-  g.fillStyle = '#000';
-  g.fillRect(f.ox, f.oy, mw, mh);
-  g.restore();
+  for (let k = 1; k <= 4; k++) {
+    g.strokeStyle = `rgba(0,0,0,${(0.22 - k * 0.04).toFixed(2)})`;
+    g.lineWidth = ts * 0.08;
+    g.strokeRect(f.ox - k * ts * 0.08, f.oy - k * ts * 0.08, mw + k * ts * 0.16, mh + k * ts * 0.16);
+  }
   return c;
 }
