@@ -97,7 +97,7 @@ function valueNoise(x: number, y: number, salt: number): number {
   return top + (bot - top) * sy;
 }
 
-function drawPavement(g: CanvasRenderingContext2D, x: number, y: number, ts: number, _i: number, d: DistrictDef): void {
+export function drawPavement(g: CanvasRenderingContext2D, x: number, y: number, ts: number, _i: number, d: DistrictDef): void {
   const pal = d.palette;
   const grassThreshold = d.id === 'faubourgs' ? 0.5 : d.id === 'grandcanal' ? 0.68 : 0.78;
   const docks = d.id === 'docks';
@@ -420,3 +420,12 @@ function drawPavilion(g: CanvasRenderingContext2D, x: number, y: number, ts: num
   g.arc(cx, cy, ts * 0.07, 0, Math.PI * 2);
   g.fill();
 }
+
+/** Bâti des abords (hors plateau) : arbres et maisons aux Faubourgs, coupoles au Grand Canal, entrepôts aux Docks. */
+export function drawFiller(g: CanvasRenderingContext2D, x: number, y: number, ts: number, seed: number, d: DistrictDef): void {
+  const v = hash01(seed, 5);
+  if (d.id === 'faubourgs') return v < 0.5 ? drawTree(g, x, y, ts, seed) : drawHouse(g, x, y, ts, seed, TERRACOTTA);
+  if (d.id === 'grandcanal') return v < 0.25 ? drawDome(g, x, y, ts) : v < 0.45 ? drawTree(g, x, y, ts, seed) : drawHouse(g, x, y, ts, seed, v < 0.8 ? TERRACOTTA : '#7f8fa6');
+  return v < 0.5 ? drawWarehouse(g, x, y, ts, seed) : drawCrates(g, x, y, ts, seed);
+}
+

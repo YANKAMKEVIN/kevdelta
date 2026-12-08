@@ -84,6 +84,10 @@ Chaque coup se sent, comme dans les meilleurs tower defense mobiles :
 
 Les calculs sont des fonctions pures dans `src/render/juice.ts` (tests : `tests/unit/juice.test.ts`). Le test de bout en bout `tests/e2e/juice.spec.ts` vérifie en temps réel que les coups et les pièces arrivent, et que le compteur finit par afficher l'or exact de la partie.
 
+## La ville autour de la carte (v1.5)
+
+Sur un écran plus large ou plus haut que le plateau, la carte ne flotte plus dans un grand vide bleu nuit : Verlune continue tout autour. Le canal de la source descend du haut de l'écran, celui du Grand Bassin file vers le bas, des canaux de quartier longent la carte sur les écrans larges, et les quais, toits, arbres ou entrepôts du quartier se prolongent, puis s'effacent dans une pénombre en fondu continu pour que le plateau reste la seule zone de jeu. Plan pur dans `src/render/surround.ts`, testé dans `tests/unit/surround.test.ts`.
+
 ## Architecture
 
 ```

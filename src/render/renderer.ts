@@ -10,6 +10,7 @@ import { drawEnemies, drawShots, drawTowers, type Facing, type ShotOrigins, type
 import { applyFx, newFx, updateFx, type FxState } from './fx';
 import { drawGates } from './gates';
 import { renderGround } from './ground';
+import { renderSurround } from './surround';
 import { computeLayout, type Insets, type Layout } from './layout';
 import { Particles } from './particles';
 import { computeFlow, drawFlow, renderWaterBase, type FlowVec } from './water';
@@ -55,6 +56,7 @@ export class Renderer {
   fx: FxState = newFx();
   private world: World | null = null;
   private ground: HTMLCanvasElement | null = null;
+  private surround: HTMLCanvasElement | null = null;
   private water: HTMLCanvasElement | null = null;
   private flow: FlowVec[] = [];
   private flowKey = '';
@@ -129,11 +131,13 @@ export class Renderer {
     if (!w) {
       this.ground = null;
       this.water = null;
+      this.surround = null;
       return;
     }
     const d = DISTRICTS[w.level.district];
     const { ts, dpr } = this.layout;
     this.ground = renderGround(w.board, d, ts, dpr);
+    this.surround = renderSurround(w.board, d, this.layout, dpr);
     this.water = renderWaterBase(w.board, d, ts, dpr);
     this.glow = glowSprite(ts * 1.1 * dpr, d.palette.light, 0.55);
     this.lamps = [];
@@ -213,6 +217,7 @@ export class Renderer {
       if (nk <= 0) this.recoil.delete(id);
       else this.recoil.set(id, nk);
     }
+    if (this.surround) g.drawImage(this.surround, 0, 0, L.width, L.height);
     const v = this.view();
     const mw = w.board.w * v.ts;
     const mh = w.board.h * v.ts;
