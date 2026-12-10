@@ -17,6 +17,8 @@ test('coups, pièces et compteur d’or en jeu réel', async ({ page }) => {
   const j = await page.evaluate(() => window.__kevdelta!.juice());
   expect(j.hurts).toBeGreaterThan(0);
   expect(j.coins).toBeGreaterThanOrEqual(j.landed);
+  // Les coups qui portent (1.6) : la Harponnière laisse sa propre marque d'impact.
+  expect(j.impacts.harpon ?? 0).toBeGreaterThan(0);
 
   // Une fois les pièces arrivées, le compteur montre exactement l'or de la partie.
   await expect

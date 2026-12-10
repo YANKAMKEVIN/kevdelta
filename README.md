@@ -88,6 +88,21 @@ Les calculs sont des fonctions pures dans `src/render/juice.ts` (tests : `tests/
 
 Sur un écran plus large ou plus haut que le plateau, la carte ne flotte plus dans un grand vide bleu nuit : Verlune continue tout autour. Le canal de la source descend du haut de l'écran, celui du Grand Bassin file vers le bas, des canaux de quartier longent la carte sur les écrans larges, et les quais, toits, arbres ou entrepôts du quartier se prolongent, puis s'effacent dans une pénombre en fondu continu pour que le plateau reste la seule zone de jeu. Plan pur dans `src/render/surround.ts`, testé dans `tests/unit/surround.test.ts`.
 
+## Les coups qui portent (v1.6)
+
+Chaque tour laisse sa propre marque d'impact, dessinée à l'encre comme le reste du plan, au lieu de quatre points identiques :
+- Harponnière : étoile d'or à quatre branches qui claque et tourne ;
+- Héron : éclat bleu à huit branches et étincelles qui filent ;
+- Filet : maille de corde qui s'ouvre et retombe sur la cible ;
+- Chaudière : couronne de vapeur qui gonfle jusqu'au rayon d'éclaboussure ;
+- Roue à aubes : deux vagues d'écume qui s'éloignent.
+
+Les marques durent de 0,26 à 0,65 s, et 90 au plus restent à l'écran à la fois (perf mobile).
+
+![Avant / après : les coups qui portent](docs/captures/impacts-avant-apres.webp)
+
+Code : `src/render/impacts.ts`. Tests : `tests/unit/impacts.test.ts`, et `tests/e2e/juice.spec.ts`, qui vérifie en jeu réel que la Harponnière laisse sa marque.
+
 ## Architecture
 
 ```
