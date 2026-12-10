@@ -13,6 +13,7 @@ import { renderGround } from './ground';
 import { renderSurround } from './surround';
 import { computeLayout, type Insets, type Layout } from './layout';
 import { Particles } from './particles';
+import { ageImpacts, drawImpacts, impactsFrom, type Impact } from './impacts';
 import { computeFlow, drawFlow, renderWaterBase, type FlowVec } from './water';
 import { clearTowerCache } from './towerArt';
 import { clearEnemyCache } from './enemyArt';
@@ -82,7 +83,10 @@ export class Renderer {
   /** Vibration demandée (motif Android). */
   onVibe: ((pattern: number[]) => void) | null = null;
   /** Compteurs pour les tests de bout en bout. */
-  readonly juiceStats = { hurts: 0, coins: 0, landed: 0, streaks: 0, best: 0 };
+  readonly juiceStats = { hurts: 0, coins: 0, landed: 0, streaks: 0, best: 0, impacts: {} as Record<string, number> };
+  /** Marques d'impact propres à chaque tour (1.6). */
+  private impacts: Impact[] = [];
+  private impactSeed = 0;
 
   constructor(readonly canvas: HTMLCanvasElement) {
     const g = canvas.getContext('2d', { alpha: false });
@@ -99,6 +103,7 @@ export class Renderer {
     this.coins = [];
     this.killTimes = [];
     this.particles.clear();
+    this.impacts = [];
     this.fx = newFx();
     this.gateAnim = [];
     this.flowKey = '';
@@ -160,6 +165,10 @@ export class Renderer {
     const w = this.world;
     if (!w) return;
     applyFx(this.fx, this.particles, w.board, events);
+    for (const i of impactsFrom(events, this.impactSeed++)) {
+      this.impacts.push(i);
+      this.juiceStats.impacts[i.kind] = (this.juiceStats.impacts[i.kind] ?? 0) + 1;
+    }
     const v = this.view();
     for (const e of events) {
       if (e.type === 'hurt') {
@@ -206,6 +215,7 @@ export class Renderer {
     g.fillRect(0, 0, L.width, L.height);
     if (!w || !this.ground || !this.water) return;
     this.particles.update(dt);
+    this.impacts = ageImpacts(this.impacts, dt);
     updateFx(this.fx, dt);
     this.clock += dt;
     for (const [id, age] of this.hurt) {
@@ -238,6 +248,7 @@ export class Renderer {
     drawEnemies(g, w.state, v, this.facing, t, false, this.hurt);
     drawShots(g, w.state.shots, v, this.origins);
     this.particles.draw(g, v.ts, v.ox, v.oy);
+    drawImpacts(g, this.impacts, v.ts, v.ox, v.oy);
     drawEnemies(g, w.state, v, this.facing, t, true, this.hurt);
     this.drawAmbient(g, w, v, t, dt, d.id, mw, mh);
     this.drawTexts(g, v);
